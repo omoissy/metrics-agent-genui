@@ -1,0 +1,23 @@
+name: dim_customers
+data_source: warehouse
+sql_table: analytics.dim_customers
+description: Customer dimension. One row per customer.
+fields:
+  - name: customer_id
+    datatype: Integer
+    primary_key: true
+    description: Customer identifier.
+  - name: segment
+    datatype: String
+    description: Customer segment. smb, mid_market, or enterprise.
+  - name: region
+    datatype: String
+    description: Sales region. amer, emea, or apac.
+  - name: signup_date
+    datatype: Date
+    description: Date the customer signed up.
+metrics:
+  - name: customer_count
+    expression: count(customer_id)
+    label: Customers
+    description: Number of customers.

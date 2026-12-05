@@ -1,0 +1,130 @@
+# metrics-agent-genui
+
+An analytics agent that answers business metric questions through a governed semantic layer and replies with generated UI.
+
+## Problem
+
+A language model that writes SQL against warehouse tables will invent joins, drift off metric definitions, and hand back a paragraph. The reader cannot see the number, the grain, or the definition that produced it.
+
+This project keeps the definitions in dbt, exposes them through [SLayer](https://github.com/MotleyAI/slayer) (v2), and lets the agent retrieve numbers only with a SLayer query. The reply is streamed [OpenUI Lang](https://github.com/thesysdev/openui), so the chat renders a chart or a table instead of a block of text.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  chat[React chat] --> api[FastAPI]
+  api --> model[Ollama, OpenAI, or mock]
+  model --> tool[query_metrics]
+  tool --> slayer[SLayer]
+  slayer --> duck[DuckDB marts]
+  dbt[dbt Core] --> duck
+  api --> lang[OpenUI Lang stream]
+  lang --> render[Renderer]
+```
+
+The warehouse is a star schema: `dim_customers`, `dim_date`, `fct_orders`, `fct_subscriptions`. SLayer datasets sit on those marts, with named metrics such as `fct_orders.revenue` and `fct_subscriptions.mrr`, and relationships from each fact to the customer and date dimensions. `query_metrics` accepts `population`, `metrics`, `dimensions`, `filter`, `order`, and `limit`. A SQL statement is rejected.
+
+The React app uses `Renderer` from `@openuidev/react-lang` and `openuiLibrary` from `@openuidev/react-ui`. The default model backend is Ollama's OpenAI-compatible API. `LLM_BACKEND=openai` points at any OpenAI-compatible server. `LLM_BACKEND=mock` uses a deterministic parser so tests and `make demo` run with no model. The mock parser still executes the SLayer query. It does not store answers.
+
+## Chat
+
+Asking "What is completed revenue by customer segment?" streams OpenUI and renders the chart below. The table shows the same rows the eval recorded for `revenue_by_segment`.
+
+![Chat rendering completed revenue by segment](assets/chat-revenue-by-segment.png)
+
+A short capture of that stream: [assets/chat-revenue-by-segment.gif](assets/chat-revenue-by-segment.gif).
+
+## Quickstart
+
+```bash
+make demo
+```
+
+That creates `.venv` if needed, installs Python dependencies, builds the web app, builds the warehouse, and serves http://127.0.0.1:8000 with `LLM_BACKEND=mock`.
+
+```bash
+LLM_BACKEND=ollama OLLAMA_MODEL=llama3.2 make demo
+LLM_BACKEND=openai OPENAI_API_KEY=... OPENAI_MODEL=gpt-4o-mini make demo
+make test
+make eval
+```
+
+`make test` runs `dbt test` and `pytest`. `make eval` rewrites `evals/results.json`.
+
+Docker Compose runs the same mock demo:
+
+```bash
+docker compose up --build
+```
+
+## Eval
+
+`make eval` with `LLM_BACKEND=mock` on this warehouse:
+
+```
+20/20 correct
+accuracy=1.0
+backend=mock
+```
+
+Each question has a ground-truth SQL statement in `evals/questions.yaml`. That SQL is the metric definition. The agent never reads it. A question passes when the SLayer rows match within 0.02 for money and exactly for counts. The values below are the `actual` field from that run (`evals/results.json`).
+
+| id | value |
+| --- | --- |
+| revenue_2025 | 47330.2 |
+| revenue_march_2025 | 3674.16 |
+| revenue_by_segment | enterprise=15994.8; mid_market=15635.8; smb=15699.6 |
+| revenue_by_region_2025 | amer=19416.64; apac=13485.42; emea=14428.14 |
+| completed_orders_2025 | 195 |
+| average_order_value | 242.71897435897435 |
+| refunded_revenue | 7405.0 |
+| customer_count | 30 |
+| signups_2025 | 18 |
+| customers_by_segment | enterprise=10; mid_market=10; smb=10 |
+| current_mrr | 4475.0 |
+| mrr_by_plan | growth=1490.0; scale=2495.0; starter=490.0 |
+| active_subscriptions | 25 |
+| cancelled_subscriptions | 5 |
+| revenue_by_month_2025 | 2025-01=4139.8; 2025-02=3894.98; 2025-03=3674.16; 2025-04=3661.46; 2025-05=4325.12; 2025-06=3841.86; 2025-07=3935.96; 2025-08=3939.46; 2025-09=4188.92; 2025-10=4111.26; 2025-11=3798.76; 2025-12=3818.46 |
+| completed_orders_by_segment | enterprise=65; mid_market=65; smb=65 |
+| enterprise_revenue_2025 | 15994.8 |
+| emea_revenue | 14428.14 |
+| revenue_q1_2025 | 11708.94 |
+| cancelled_orders_2025 | 15 |
+
+This score is the mock parser plus SLayer, not an unconstrained model. The parser covers the grammar in the catalog: revenue, refunds, average order value, order counts, customers, signups, MRR, and subscriptions, with a segment, region, plan, or month breakdown and a year, quarter, or month filter.
+
+The local run used dbt 1.12.8, dbt-duckdb 1.10.1, motley-slayer 2.2.0, and DuckDB 1.5.6. `dbt test` reported `PASS=61`. `pytest` reported `9 passed`.
+
+## Metric definitions
+
+- Completed revenue is the sum of `amount` where `status` is `completed`. Refunds are a separate metric and are not subtracted.
+- Average order value is completed revenue divided by the number of completed orders.
+- MRR is the sum of `monthly_amount` where the subscription `status` is `active`. The subscription fact is current state, one row per subscription, not a monthly snapshot.
+- Customer counts use `dim_customers`. "Signed up in 2025" filters `signup_date`.
+
+The seed generator is `metrics_agent/seeds.py`: 30 customers, 240 orders across 2025, and one subscription per customer. The committed CSVs are that generator's output.
+
+## Limits
+
+- The mock parser misses wording outside its grammar. Ollama or an OpenAI-compatible model can call the same tool, and a reply that never calls it is discarded, but the model can still draw the chart wrong.
+- There is no conversation memory. Each question is one turn.
+- There is no row-level security, authentication, or forecast.
+- The OpenUI table pages at 10 rows. The chart still has the full series.
+- The warehouse is one DuckDB file.
+
+## Suggested topics
+
+Questions the demo can answer:
+
+- What is completed revenue by month in 2025?
+- What is MRR by plan?
+- What was completed revenue in Q1 2025?
+- How many customers signed up in 2025?
+- What is total refunded revenue?
+
+Worth adding next: a monthly subscription snapshot so MRR can move through time, a SLayer session policy per team, and an eval pass that uses a live model instead of the mock parser.
+
+## License
+
+MIT. Copyright (c) 2026 omoissy.

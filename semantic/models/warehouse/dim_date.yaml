@@ -1,0 +1,21 @@
+name: dim_date
+data_source: warehouse
+sql_table: analytics.dim_date
+description: Date dimension. One row per day in 2024 and 2025.
+fields:
+  - name: date_key
+    datatype: Integer
+    primary_key: true
+    description: Surrogate key YYYYMMDD.
+  - name: date_day
+    datatype: Date
+    description: Calendar day.
+  - name: month_label
+    datatype: String
+    description: Calendar month as YYYY-MM.
+  - name: quarter_label
+    datatype: String
+    description: Calendar quarter as YYYY-Q#.
+  - name: year_number
+    datatype: Integer
+    description: Calendar year.

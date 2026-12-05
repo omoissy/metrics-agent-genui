@@ -1,0 +1,861 @@
+{
+  "backend": "mock",
+  "questions": 20,
+  "correct": 20,
+  "accuracy": 1.0,
+  "results": [
+    {
+      "id": "revenue_2025",
+      "question": "What was total completed revenue in 2025?",
+      "kind": "money",
+      "passed": true,
+      "expected": [
+        {
+          "dim": null,
+          "value": 47330.2
+        }
+      ],
+      "actual": [
+        {
+          "dim": null,
+          "value": 47330.2
+        }
+      ],
+      "queries": [
+        {
+          "population": "fct_orders",
+          "metrics": [
+            {
+              "metric": "fct_orders.revenue",
+              "alias": "value"
+            }
+          ],
+          "filter": "fct_orders.order_date in '2025'"
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "revenue_march_2025",
+      "question": "What was completed revenue in March 2025?",
+      "kind": "money",
+      "passed": true,
+      "expected": [
+        {
+          "dim": null,
+          "value": 3674.16
+        }
+      ],
+      "actual": [
+        {
+          "dim": null,
+          "value": 3674.16
+        }
+      ],
+      "queries": [
+        {
+          "population": "fct_orders",
+          "metrics": [
+            {
+              "metric": "fct_orders.revenue",
+              "alias": "value"
+            }
+          ],
+          "filter": "fct_orders.order_date in '2025-03'"
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "revenue_by_segment",
+      "question": "What is completed revenue by customer segment?",
+      "kind": "money",
+      "passed": true,
+      "expected": [
+        {
+          "dim": "mid_market",
+          "value": 15635.8
+        },
+        {
+          "dim": "smb",
+          "value": 15699.6
+        },
+        {
+          "dim": "enterprise",
+          "value": 15994.8
+        }
+      ],
+      "actual": [
+        {
+          "dim": "enterprise",
+          "value": 15994.8
+        },
+        {
+          "dim": "mid_market",
+          "value": 15635.8
+        },
+        {
+          "dim": "smb",
+          "value": 15699.6
+        }
+      ],
+      "queries": [
+        {
+          "population": "fct_orders",
+          "metrics": [
+            {
+              "metric": "fct_orders.revenue",
+              "alias": "value"
+            }
+          ],
+          "dimensions": [
+            {
+              "field": "fct_orders.customer.segment",
+              "alias": "dim"
+            }
+          ],
+          "order": [
+            {
+              "field": "dim",
+              "direction": "asc"
+            }
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "revenue_by_region_2025",
+      "question": "What is completed revenue by region in 2025?",
+      "kind": "money",
+      "passed": true,
+      "expected": [
+        {
+          "dim": "amer",
+          "value": 19416.64
+        },
+        {
+          "dim": "emea",
+          "value": 14428.14
+        },
+        {
+          "dim": "apac",
+          "value": 13485.42
+        }
+      ],
+      "actual": [
+        {
+          "dim": "amer",
+          "value": 19416.64
+        },
+        {
+          "dim": "apac",
+          "value": 13485.42
+        },
+        {
+          "dim": "emea",
+          "value": 14428.14
+        }
+      ],
+      "queries": [
+        {
+          "population": "fct_orders",
+          "metrics": [
+            {
+              "metric": "fct_orders.revenue",
+              "alias": "value"
+            }
+          ],
+          "dimensions": [
+            {
+              "field": "fct_orders.customer.region",
+              "alias": "dim"
+            }
+          ],
+          "order": [
+            {
+              "field": "dim",
+              "direction": "asc"
+            }
+          ],
+          "filter": "fct_orders.order_date in '2025'"
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "completed_orders_2025",
+      "question": "How many completed orders were there in 2025?",
+      "kind": "count",
+      "passed": true,
+      "expected": [
+        {
+          "dim": null,
+          "value": 195
+        }
+      ],
+      "actual": [
+        {
+          "dim": null,
+          "value": 195
+        }
+      ],
+      "queries": [
+        {
+          "population": "fct_orders",
+          "metrics": [
+            {
+              "metric": "fct_orders.completed_order_count",
+              "alias": "value"
+            }
+          ],
+          "filter": "fct_orders.order_date in '2025'"
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "average_order_value",
+      "question": "What is the average order value of completed orders?",
+      "kind": "money",
+      "passed": true,
+      "expected": [
+        {
+          "dim": null,
+          "value": 242.71897435897435
+        }
+      ],
+      "actual": [
+        {
+          "dim": null,
+          "value": 242.71897435897435
+        }
+      ],
+      "queries": [
+        {
+          "population": "fct_orders",
+          "metrics": [
+            {
+              "metric": "fct_orders.average_order_value",
+              "alias": "value"
+            }
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "refunded_revenue",
+      "question": "What is total refunded revenue?",
+      "kind": "money",
+      "passed": true,
+      "expected": [
+        {
+          "dim": null,
+          "value": 7405.0
+        }
+      ],
+      "actual": [
+        {
+          "dim": null,
+          "value": 7405.0
+        }
+      ],
+      "queries": [
+        {
+          "population": "fct_orders",
+          "metrics": [
+            {
+              "metric": "fct_orders.refunded_revenue",
+              "alias": "value"
+            }
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "customer_count",
+      "question": "How many customers are there?",
+      "kind": "count",
+      "passed": true,
+      "expected": [
+        {
+          "dim": null,
+          "value": 30
+        }
+      ],
+      "actual": [
+        {
+          "dim": null,
+          "value": 30
+        }
+      ],
+      "queries": [
+        {
+          "population": "dim_customers",
+          "metrics": [
+            {
+              "metric": "dim_customers.customer_count",
+              "alias": "value"
+            }
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "signups_2025",
+      "question": "How many customers signed up in 2025?",
+      "kind": "count",
+      "passed": true,
+      "expected": [
+        {
+          "dim": null,
+          "value": 18
+        }
+      ],
+      "actual": [
+        {
+          "dim": null,
+          "value": 18
+        }
+      ],
+      "queries": [
+        {
+          "population": "dim_customers",
+          "metrics": [
+            {
+              "metric": "dim_customers.customer_count",
+              "alias": "value"
+            }
+          ],
+          "filter": "dim_customers.signup_date in '2025'"
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "customers_by_segment",
+      "question": "How many customers are in each segment?",
+      "kind": "count",
+      "passed": true,
+      "expected": [
+        {
+          "dim": "mid_market",
+          "value": 10
+        },
+        {
+          "dim": "smb",
+          "value": 10
+        },
+        {
+          "dim": "enterprise",
+          "value": 10
+        }
+      ],
+      "actual": [
+        {
+          "dim": "enterprise",
+          "value": 10
+        },
+        {
+          "dim": "mid_market",
+          "value": 10
+        },
+        {
+          "dim": "smb",
+          "value": 10
+        }
+      ],
+      "queries": [
+        {
+          "population": "dim_customers",
+          "metrics": [
+            {
+              "metric": "dim_customers.customer_count",
+              "alias": "value"
+            }
+          ],
+          "dimensions": [
+            {
+              "field": "dim_customers.segment",
+              "alias": "dim"
+            }
+          ],
+          "order": [
+            {
+              "field": "dim",
+              "direction": "asc"
+            }
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "current_mrr",
+      "question": "What is current MRR?",
+      "kind": "money",
+      "passed": true,
+      "expected": [
+        {
+          "dim": null,
+          "value": 4475.0
+        }
+      ],
+      "actual": [
+        {
+          "dim": null,
+          "value": 4475.0
+        }
+      ],
+      "queries": [
+        {
+          "population": "fct_subscriptions",
+          "metrics": [
+            {
+              "metric": "fct_subscriptions.mrr",
+              "alias": "value"
+            }
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "mrr_by_plan",
+      "question": "What is MRR by plan?",
+      "kind": "money",
+      "passed": true,
+      "expected": [
+        {
+          "dim": "starter",
+          "value": 490.0
+        },
+        {
+          "dim": "scale",
+          "value": 2495.0
+        },
+        {
+          "dim": "growth",
+          "value": 1490.0
+        }
+      ],
+      "actual": [
+        {
+          "dim": "growth",
+          "value": 1490.0
+        },
+        {
+          "dim": "scale",
+          "value": 2495.0
+        },
+        {
+          "dim": "starter",
+          "value": 490.0
+        }
+      ],
+      "queries": [
+        {
+          "population": "fct_subscriptions",
+          "metrics": [
+            {
+              "metric": "fct_subscriptions.mrr",
+              "alias": "value"
+            }
+          ],
+          "dimensions": [
+            {
+              "field": "fct_subscriptions.plan",
+              "alias": "dim"
+            }
+          ],
+          "order": [
+            {
+              "field": "dim",
+              "direction": "asc"
+            }
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "active_subscriptions",
+      "question": "How many active subscriptions are there?",
+      "kind": "count",
+      "passed": true,
+      "expected": [
+        {
+          "dim": null,
+          "value": 25
+        }
+      ],
+      "actual": [
+        {
+          "dim": null,
+          "value": 25
+        }
+      ],
+      "queries": [
+        {
+          "population": "fct_subscriptions",
+          "metrics": [
+            {
+              "metric": "fct_subscriptions.active_subscription_count",
+              "alias": "value"
+            }
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "cancelled_subscriptions",
+      "question": "How many cancelled subscriptions are there?",
+      "kind": "count",
+      "passed": true,
+      "expected": [
+        {
+          "dim": null,
+          "value": 5
+        }
+      ],
+      "actual": [
+        {
+          "dim": null,
+          "value": 5
+        }
+      ],
+      "queries": [
+        {
+          "population": "fct_subscriptions",
+          "metrics": [
+            {
+              "metric": "fct_subscriptions.cancelled_subscription_count",
+              "alias": "value"
+            }
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "revenue_by_month_2025",
+      "question": "What is completed revenue by month in 2025?",
+      "kind": "money",
+      "passed": true,
+      "expected": [
+        {
+          "dim": "2025-01",
+          "value": 4139.8
+        },
+        {
+          "dim": "2025-08",
+          "value": 3939.46
+        },
+        {
+          "dim": "2025-09",
+          "value": 4188.92
+        },
+        {
+          "dim": "2025-03",
+          "value": 3674.16
+        },
+        {
+          "dim": "2025-05",
+          "value": 4325.12
+        },
+        {
+          "dim": "2025-06",
+          "value": 3841.86
+        },
+        {
+          "dim": "2025-12",
+          "value": 3818.46
+        },
+        {
+          "dim": "2025-02",
+          "value": 3894.98
+        },
+        {
+          "dim": "2025-10",
+          "value": 4111.26
+        },
+        {
+          "dim": "2025-11",
+          "value": 3798.76
+        },
+        {
+          "dim": "2025-04",
+          "value": 3661.46
+        },
+        {
+          "dim": "2025-07",
+          "value": 3935.96
+        }
+      ],
+      "actual": [
+        {
+          "dim": "2025-01",
+          "value": 4139.8
+        },
+        {
+          "dim": "2025-02",
+          "value": 3894.98
+        },
+        {
+          "dim": "2025-03",
+          "value": 3674.16
+        },
+        {
+          "dim": "2025-04",
+          "value": 3661.46
+        },
+        {
+          "dim": "2025-05",
+          "value": 4325.12
+        },
+        {
+          "dim": "2025-06",
+          "value": 3841.86
+        },
+        {
+          "dim": "2025-07",
+          "value": 3935.96
+        },
+        {
+          "dim": "2025-08",
+          "value": 3939.46
+        },
+        {
+          "dim": "2025-09",
+          "value": 4188.92
+        },
+        {
+          "dim": "2025-10",
+          "value": 4111.26
+        },
+        {
+          "dim": "2025-11",
+          "value": 3798.76
+        },
+        {
+          "dim": "2025-12",
+          "value": 3818.46
+        }
+      ],
+      "queries": [
+        {
+          "population": "fct_orders",
+          "metrics": [
+            {
+              "metric": "fct_orders.revenue",
+              "alias": "value"
+            }
+          ],
+          "dimensions": [
+            {
+              "field": "fct_orders.ordered_on.month_label",
+              "alias": "dim"
+            }
+          ],
+          "order": [
+            {
+              "field": "dim",
+              "direction": "asc"
+            }
+          ],
+          "filter": "fct_orders.order_date in '2025'"
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "completed_orders_by_segment",
+      "question": "How many completed orders are there by segment?",
+      "kind": "count",
+      "passed": true,
+      "expected": [
+        {
+          "dim": "mid_market",
+          "value": 65
+        },
+        {
+          "dim": "smb",
+          "value": 65
+        },
+        {
+          "dim": "enterprise",
+          "value": 65
+        }
+      ],
+      "actual": [
+        {
+          "dim": "enterprise",
+          "value": 65
+        },
+        {
+          "dim": "mid_market",
+          "value": 65
+        },
+        {
+          "dim": "smb",
+          "value": 65
+        }
+      ],
+      "queries": [
+        {
+          "population": "fct_orders",
+          "metrics": [
+            {
+              "metric": "fct_orders.completed_order_count",
+              "alias": "value"
+            }
+          ],
+          "dimensions": [
+            {
+              "field": "fct_orders.customer.segment",
+              "alias": "dim"
+            }
+          ],
+          "order": [
+            {
+              "field": "dim",
+              "direction": "asc"
+            }
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "enterprise_revenue_2025",
+      "question": "What is enterprise completed revenue in 2025?",
+      "kind": "money",
+      "passed": true,
+      "expected": [
+        {
+          "dim": null,
+          "value": 15994.8
+        }
+      ],
+      "actual": [
+        {
+          "dim": null,
+          "value": 15994.8
+        }
+      ],
+      "queries": [
+        {
+          "population": "fct_orders",
+          "metrics": [
+            {
+              "metric": "fct_orders.revenue",
+              "alias": "value"
+            }
+          ],
+          "filter": [
+            "fct_orders.order_date in '2025'",
+            "fct_orders.customer.segment = 'enterprise'"
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "emea_revenue",
+      "question": "What is completed revenue for the emea region?",
+      "kind": "money",
+      "passed": true,
+      "expected": [
+        {
+          "dim": null,
+          "value": 14428.14
+        }
+      ],
+      "actual": [
+        {
+          "dim": null,
+          "value": 14428.14
+        }
+      ],
+      "queries": [
+        {
+          "population": "fct_orders",
+          "metrics": [
+            {
+              "metric": "fct_orders.revenue",
+              "alias": "value"
+            }
+          ],
+          "filter": "fct_orders.customer.region = 'emea'"
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "revenue_q1_2025",
+      "question": "What was completed revenue in Q1 2025?",
+      "kind": "money",
+      "passed": true,
+      "expected": [
+        {
+          "dim": null,
+          "value": 11708.94
+        }
+      ],
+      "actual": [
+        {
+          "dim": null,
+          "value": 11708.94
+        }
+      ],
+      "queries": [
+        {
+          "population": "fct_orders",
+          "metrics": [
+            {
+              "metric": "fct_orders.revenue",
+              "alias": "value"
+            }
+          ],
+          "filter": "fct_orders.order_date in '2025-Q1'"
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "cancelled_orders_2025",
+      "question": "How many orders were cancelled in 2025?",
+      "kind": "count",
+      "passed": true,
+      "expected": [
+        {
+          "dim": null,
+          "value": 15
+        }
+      ],
+      "actual": [
+        {
+          "dim": null,
+          "value": 15
+        }
+      ],
+      "queries": [
+        {
+          "population": "fct_orders",
+          "metrics": [
+            {
+              "metric": "fct_orders.cancelled_order_count",
+              "alias": "value"
+            }
+          ],
+          "filter": "fct_orders.order_date in '2025'"
+        }
+      ],
+      "error": null
+    }
+  ]
+}

@@ -1,0 +1,191 @@
+# Ground truth for the eval. The agent does not read this file.
+# Each SQL statement is the metric definition, computed on the dbt marts.
+- id: revenue_2025
+  question: What was total completed revenue in 2025?
+  kind: money
+  shape: scalar
+  sql: |
+    select sum(amount) as value
+    from analytics.fct_orders
+    where status = 'completed'
+      and order_date >= date '2025-01-01'
+      and order_date < date '2026-01-01'
+- id: revenue_march_2025
+  question: What was completed revenue in March 2025?
+  kind: money
+  shape: scalar
+  sql: |
+    select sum(amount) as value
+    from analytics.fct_orders
+    where status = 'completed'
+      and order_date >= date '2025-03-01'
+      and order_date < date '2025-04-01'
+- id: revenue_by_segment
+  question: What is completed revenue by customer segment?
+  kind: money
+  shape: grouped
+  sql: |
+    select c.segment as dim, sum(o.amount) as value
+    from analytics.fct_orders o
+    join analytics.dim_customers c using (customer_id)
+    where o.status = 'completed'
+    group by c.segment
+- id: revenue_by_region_2025
+  question: What is completed revenue by region in 2025?
+  kind: money
+  shape: grouped
+  sql: |
+    select c.region as dim, sum(o.amount) as value
+    from analytics.fct_orders o
+    join analytics.dim_customers c using (customer_id)
+    where o.status = 'completed'
+      and o.order_date >= date '2025-01-01'
+      and o.order_date < date '2026-01-01'
+    group by c.region
+- id: completed_orders_2025
+  question: How many completed orders were there in 2025?
+  kind: count
+  shape: scalar
+  sql: |
+    select count(*) as value
+    from analytics.fct_orders
+    where status = 'completed'
+      and order_date >= date '2025-01-01'
+      and order_date < date '2026-01-01'
+- id: average_order_value
+  question: What is the average order value of completed orders?
+  kind: money
+  shape: scalar
+  sql: |
+    select sum(amount) / count(*) as value
+    from analytics.fct_orders
+    where status = 'completed'
+- id: refunded_revenue
+  question: What is total refunded revenue?
+  kind: money
+  shape: scalar
+  sql: |
+    select sum(amount) as value
+    from analytics.fct_orders
+    where status = 'refunded'
+- id: customer_count
+  question: How many customers are there?
+  kind: count
+  shape: scalar
+  sql: |
+    select count(*) as value
+    from analytics.dim_customers
+- id: signups_2025
+  question: How many customers signed up in 2025?
+  kind: count
+  shape: scalar
+  sql: |
+    select count(*) as value
+    from analytics.dim_customers
+    where signup_date >= date '2025-01-01'
+      and signup_date < date '2026-01-01'
+- id: customers_by_segment
+  question: How many customers are in each segment?
+  kind: count
+  shape: grouped
+  sql: |
+    select segment as dim, count(*) as value
+    from analytics.dim_customers
+    group by segment
+- id: current_mrr
+  question: What is current MRR?
+  kind: money
+  shape: scalar
+  sql: |
+    select sum(monthly_amount) as value
+    from analytics.fct_subscriptions
+    where status = 'active'
+- id: mrr_by_plan
+  question: What is MRR by plan?
+  kind: money
+  shape: grouped
+  sql: |
+    select plan as dim, sum(monthly_amount) as value
+    from analytics.fct_subscriptions
+    where status = 'active'
+    group by plan
+- id: active_subscriptions
+  question: How many active subscriptions are there?
+  kind: count
+  shape: scalar
+  sql: |
+    select count(*) as value
+    from analytics.fct_subscriptions
+    where status = 'active'
+- id: cancelled_subscriptions
+  question: How many cancelled subscriptions are there?
+  kind: count
+  shape: scalar
+  sql: |
+    select count(*) as value
+    from analytics.fct_subscriptions
+    where status = 'cancelled'
+- id: revenue_by_month_2025
+  question: What is completed revenue by month in 2025?
+  kind: money
+  shape: grouped
+  sql: |
+    select d.month_label as dim, sum(o.amount) as value
+    from analytics.fct_orders o
+    join analytics.dim_date d on o.date_key = d.date_key
+    where o.status = 'completed'
+      and o.order_date >= date '2025-01-01'
+      and o.order_date < date '2026-01-01'
+    group by d.month_label
+- id: completed_orders_by_segment
+  question: How many completed orders are there by segment?
+  kind: count
+  shape: grouped
+  sql: |
+    select c.segment as dim, count(*) as value
+    from analytics.fct_orders o
+    join analytics.dim_customers c using (customer_id)
+    where o.status = 'completed'
+    group by c.segment
+- id: enterprise_revenue_2025
+  question: What is enterprise completed revenue in 2025?
+  kind: money
+  shape: scalar
+  sql: |
+    select sum(o.amount) as value
+    from analytics.fct_orders o
+    join analytics.dim_customers c using (customer_id)
+    where o.status = 'completed'
+      and c.segment = 'enterprise'
+      and o.order_date >= date '2025-01-01'
+      and o.order_date < date '2026-01-01'
+- id: emea_revenue
+  question: What is completed revenue for the emea region?
+  kind: money
+  shape: scalar
+  sql: |
+    select sum(o.amount) as value
+    from analytics.fct_orders o
+    join analytics.dim_customers c using (customer_id)
+    where o.status = 'completed'
+      and c.region = 'emea'
+- id: revenue_q1_2025
+  question: What was completed revenue in Q1 2025?
+  kind: money
+  shape: scalar
+  sql: |
+    select sum(amount) as value
+    from analytics.fct_orders
+    where status = 'completed'
+      and order_date >= date '2025-01-01'
+      and order_date < date '2025-04-01'
+- id: cancelled_orders_2025
+  question: How many orders were cancelled in 2025?
+  kind: count
+  shape: scalar
+  sql: |
+    select count(*) as value
+    from analytics.fct_orders
+    where status = 'cancelled'
+      and order_date >= date '2025-01-01'
+      and order_date < date '2026-01-01'

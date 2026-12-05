@@ -1,0 +1,28 @@
+version: 2
+
+seeds:
+  - name: customers
+    config:
+      column_types:
+        customer_id: varchar
+        segment: varchar
+        region: varchar
+        signup_date: varchar
+  - name: orders
+    config:
+      column_types:
+        order_id: varchar
+        customer_id: varchar
+        order_date: varchar
+        status: varchar
+        amount: varchar
+  - name: subscriptions
+    config:
+      column_types:
+        subscription_id: varchar
+        customer_id: varchar
+        plan: varchar
+        monthly_amount: varchar
+        status: varchar
+        started_on: varchar
+        ended_on: varchar

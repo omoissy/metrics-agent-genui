@@ -1,0 +1,77 @@
+name: fct_orders
+data_source: warehouse
+sql_table: analytics.fct_orders
+description: Order fact at order grain. Revenue metrics count status completed only. Refunds are a separate metric and are not subtracted from revenue.
+fields:
+  - name: order_id
+    datatype: Integer
+    primary_key: true
+    description: Order identifier.
+  - name: customer_id
+    datatype: Integer
+    description: Customer identifier.
+  - name: order_date
+    datatype: Date
+    description: Order date.
+  - name: date_key
+    datatype: Integer
+    description: Date dimension key.
+  - name: status
+    datatype: String
+    description: Order status. completed, refunded, or cancelled.
+  - name: amount
+    datatype: Decimal
+    description: Order amount.
+  - name: completed_amount
+    expression: amount
+    datatype: Decimal
+    filter: "status = 'completed'"
+    description: Order amount when status is completed, otherwise null.
+  - name: refunded_amount
+    expression: amount
+    datatype: Decimal
+    filter: "status = 'refunded'"
+    description: Order amount when status is refunded, otherwise null.
+  - name: cancelled_amount
+    expression: amount
+    datatype: Decimal
+    filter: "status = 'cancelled'"
+    description: Order amount when status is cancelled, otherwise null.
+relationships:
+  - name: customer
+    to: dim_customers
+    from_columns: ["customer_id"]
+    to_columns: ["customer_id"]
+    cardinality: many_to_one
+    description: Each order belongs to one customer.
+  - name: ordered_on
+    to: dim_date
+    from_columns: ["date_key"]
+    to_columns: ["date_key"]
+    cardinality: many_to_one
+    description: Each order falls on one date.
+metrics:
+  - name: revenue
+    expression: sum(completed_amount)
+    label: Completed revenue
+    description: Sum of amount for orders with status completed.
+  - name: refunded_revenue
+    expression: sum(refunded_amount)
+    label: Refunded revenue
+    description: Sum of amount for orders with status refunded. Not subtracted from revenue.
+  - name: order_count
+    expression: count(order_id)
+    label: Orders
+    description: Number of orders of any status.
+  - name: completed_order_count
+    expression: count(completed_amount)
+    label: Completed orders
+    description: Number of orders with status completed.
+  - name: cancelled_order_count
+    expression: count(cancelled_amount)
+    label: Cancelled orders
+    description: Number of orders with status cancelled.
+  - name: average_order_value
+    expression: sum(completed_amount) / nullif(count(completed_amount), 0)
+    label: Average order value
+    description: Completed revenue divided by the number of completed orders.

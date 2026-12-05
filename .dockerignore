@@ -1,0 +1,11 @@
+.venv
+.git
+var
+web/node_modules
+web/dist
+warehouse/target
+warehouse/logs
+warehouse/*.duckdb
+warehouse/*.duckdb.wal
+**/__pycache__
+.pytest_cache

@@ -1,0 +1,8 @@
+metrics_agent:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "{{ env_var('WAREHOUSE_DUCKDB') }}"
+      schema: analytics
+      threads: 4

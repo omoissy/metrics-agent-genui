@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+var/
+web/node_modules/
+web/dist/
+warehouse/target/
+warehouse/dbt_packages/
+warehouse/logs/
+warehouse/.user.yml
+warehouse/warehouse.duckdb
+warehouse/warehouse.duckdb.wal
+*.duckdb
+*.duckdb.wal
+.env

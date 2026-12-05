@@ -1,0 +1,97 @@
+version: 2
+
+models:
+  - name: dim_customers
+    description: Customer dimension. One row per customer.
+    columns:
+      - name: customer_id
+        tests: [not_null, unique]
+      - name: segment
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["smb", "mid_market", "enterprise"]
+      - name: region
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["amer", "emea", "apac"]
+      - name: signup_date
+        tests: [not_null]
+  - name: dim_date
+    description: Date dimension covering 2024 and 2025.
+    columns:
+      - name: date_key
+        tests: [not_null, unique]
+      - name: date_day
+        tests: [not_null, unique]
+      - name: month_label
+        tests: [not_null]
+      - name: year_number
+        tests: [not_null]
+  - name: fct_orders
+    description: Order fact at order grain, linked to customer and date.
+    columns:
+      - name: order_id
+        tests: [not_null, unique]
+      - name: customer_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_customers')
+                field: customer_id
+      - name: date_key
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+      - name: order_date
+        tests: [not_null]
+      - name: status
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["completed", "refunded", "cancelled"]
+      - name: amount
+        tests: [not_null]
+  - name: fct_subscriptions
+    description: Current subscription state. One row per subscription, not a monthly snapshot.
+    columns:
+      - name: subscription_id
+        tests: [not_null, unique]
+      - name: customer_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_customers')
+                field: customer_id
+      - name: started_date_key
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+      - name: plan
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["starter", "growth", "scale"]
+      - name: status
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["active", "cancelled"]
+      - name: monthly_amount
+        tests: [not_null]
+      - name: started_on
+        tests: [not_null]

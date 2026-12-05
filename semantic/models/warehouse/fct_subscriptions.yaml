@@ -1,0 +1,75 @@
+name: fct_subscriptions
+data_source: warehouse
+sql_table: analytics.fct_subscriptions
+description: Current subscription state, one row per subscription. MRR is the sum of monthly amount where status is active. This is not a monthly snapshot, so there is no historical MRR.
+fields:
+  - name: subscription_id
+    datatype: Integer
+    primary_key: true
+    description: Subscription identifier.
+  - name: customer_id
+    datatype: Integer
+    description: Customer identifier.
+  - name: plan
+    datatype: String
+    description: Plan name. starter, growth, or scale.
+  - name: monthly_amount
+    datatype: Decimal
+    description: Monthly price of the subscription.
+  - name: status
+    datatype: String
+    description: Current status. active or cancelled.
+  - name: started_on
+    datatype: Date
+    description: Date the subscription started.
+  - name: ended_on
+    datatype: Date
+    description: Date the subscription ended. Null while active.
+  - name: started_date_key
+    datatype: Integer
+    description: Date dimension key for started_on.
+  - name: active_mrr
+    expression: monthly_amount
+    datatype: Decimal
+    filter: "status = 'active'"
+    description: Monthly amount when status is active, otherwise null.
+  - name: active_subscription_id
+    expression: subscription_id
+    datatype: Integer
+    filter: "status = 'active'"
+    description: Subscription id when status is active, otherwise null.
+  - name: cancelled_subscription_id
+    expression: subscription_id
+    datatype: Integer
+    filter: "status = 'cancelled'"
+    description: Subscription id when status is cancelled, otherwise null.
+relationships:
+  - name: customer
+    to: dim_customers
+    from_columns: ["customer_id"]
+    to_columns: ["customer_id"]
+    cardinality: many_to_one
+    description: Each subscription belongs to one customer.
+  - name: started
+    to: dim_date
+    from_columns: ["started_date_key"]
+    to_columns: ["date_key"]
+    cardinality: many_to_one
+    description: Each subscription starts on one date.
+metrics:
+  - name: mrr
+    expression: sum(active_mrr)
+    label: MRR
+    description: Sum of monthly amount for subscriptions with status active.
+  - name: active_subscription_count
+    expression: count(active_subscription_id)
+    label: Active subscriptions
+    description: Number of subscriptions with status active.
+  - name: cancelled_subscription_count
+    expression: count(cancelled_subscription_id)
+    label: Cancelled subscriptions
+    description: Number of subscriptions with status cancelled.
+  - name: subscription_count
+    expression: count(subscription_id)
+    label: Subscriptions
+    description: Number of subscriptions of any status.
