@@ -20,6 +20,10 @@ jobs:
           node-version: "22"
       - run: python -m pip install -e ".[dev]"
       - run: npm ci --prefix web
+      # Fails on high or critical advisories. Low KaTeX advisories remain because
+      # npm's only offered fix is a breaking downgrade of @openuidev/react-ui.
+      - name: Audit web dependencies
+        run: npm audit --prefix web --audit-level=high
       - run: make test
       - name: Audit Python dependencies
         run: |
