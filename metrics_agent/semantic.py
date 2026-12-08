@@ -31,6 +31,11 @@ def prepare_storage() -> Path:
     return dest
 
 
+def connection_string() -> str:
+    """DuckDB URL for the marts, opened read-only so no query can write to the warehouse."""
+    return f"duckdb:///{duckdb_path()}?access_mode=read_only"
+
+
 def open_engine() -> SlayerQueryEngine:
     warnings.filterwarnings("ignore", category=SlayerStoredUpgradeNeededWarning)
     dest = prepare_storage()
@@ -40,7 +45,7 @@ def open_engine() -> SlayerQueryEngine:
             DatasourceConfig(
                 name="warehouse",
                 type="duckdb",
-                connection_string=f"duckdb:///{duckdb_path()}",
+                connection_string=connection_string(),
                 description="dbt marts for the metrics agent",
             )
         )

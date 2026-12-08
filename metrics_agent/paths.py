@@ -1,9 +1,18 @@
-"""Repository paths. The package is installed editable from this checkout."""
+"""Repository paths.
 
+By default the package is installed editable from this checkout and paths resolve from it.
+Set METRICS_AGENT_ROOT to point at a different checkout, for example when the package is
+installed non-editable into a container image (the Dockerfile sets it to /app).
+"""
+
+import os
 from pathlib import Path
 
 
 def repo_root() -> Path:
+    override = os.environ.get("METRICS_AGENT_ROOT", "").strip()
+    if override:
+        return Path(override).resolve()
     return Path(__file__).resolve().parents[1]
 
 

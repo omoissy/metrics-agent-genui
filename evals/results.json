@@ -30,7 +30,8 @@
               "alias": "value"
             }
           ],
-          "filter": "fct_orders.order_date in '2025'"
+          "filter": "fct_orders.order_date in '2025'",
+          "limit": 1000
         }
       ],
       "error": null
@@ -61,7 +62,8 @@
               "alias": "value"
             }
           ],
-          "filter": "fct_orders.order_date in '2025-03'"
+          "filter": "fct_orders.order_date in '2025-03'",
+          "limit": 1000
         }
       ],
       "error": null
@@ -119,7 +121,8 @@
               "field": "dim",
               "direction": "asc"
             }
-          ]
+          ],
+          "limit": 1000
         }
       ],
       "error": null
@@ -178,7 +181,8 @@
               "direction": "asc"
             }
           ],
-          "filter": "fct_orders.order_date in '2025'"
+          "filter": "fct_orders.order_date in '2025'",
+          "limit": 1000
         }
       ],
       "error": null
@@ -209,7 +213,8 @@
               "alias": "value"
             }
           ],
-          "filter": "fct_orders.order_date in '2025'"
+          "filter": "fct_orders.order_date in '2025'",
+          "limit": 1000
         }
       ],
       "error": null
@@ -239,7 +244,8 @@
               "metric": "fct_orders.average_order_value",
               "alias": "value"
             }
-          ]
+          ],
+          "limit": 1000
         }
       ],
       "error": null
@@ -269,7 +275,8 @@
               "metric": "fct_orders.refunded_revenue",
               "alias": "value"
             }
-          ]
+          ],
+          "limit": 1000
         }
       ],
       "error": null
@@ -299,7 +306,8 @@
               "metric": "dim_customers.customer_count",
               "alias": "value"
             }
-          ]
+          ],
+          "limit": 1000
         }
       ],
       "error": null
@@ -330,7 +338,8 @@
               "alias": "value"
             }
           ],
-          "filter": "dim_customers.signup_date in '2025'"
+          "filter": "dim_customers.signup_date in '2025'",
+          "limit": 1000
         }
       ],
       "error": null
@@ -388,7 +397,8 @@
               "field": "dim",
               "direction": "asc"
             }
-          ]
+          ],
+          "limit": 1000
         }
       ],
       "error": null
@@ -418,7 +428,8 @@
               "metric": "fct_subscriptions.mrr",
               "alias": "value"
             }
-          ]
+          ],
+          "limit": 1000
         }
       ],
       "error": null
@@ -476,7 +487,8 @@
               "field": "dim",
               "direction": "asc"
             }
-          ]
+          ],
+          "limit": 1000
         }
       ],
       "error": null
@@ -506,7 +518,8 @@
               "metric": "fct_subscriptions.active_subscription_count",
               "alias": "value"
             }
-          ]
+          ],
+          "limit": 1000
         }
       ],
       "error": null
@@ -536,7 +549,8 @@
               "metric": "fct_subscriptions.cancelled_subscription_count",
               "alias": "value"
             }
-          ]
+          ],
+          "limit": 1000
         }
       ],
       "error": null
@@ -667,7 +681,8 @@
               "direction": "asc"
             }
           ],
-          "filter": "fct_orders.order_date in '2025'"
+          "filter": "fct_orders.order_date in '2025'",
+          "limit": 1000
         }
       ],
       "error": null
@@ -725,7 +740,8 @@
               "field": "dim",
               "direction": "asc"
             }
-          ]
+          ],
+          "limit": 1000
         }
       ],
       "error": null
@@ -759,7 +775,8 @@
           "filter": [
             "fct_orders.order_date in '2025'",
             "fct_orders.customer.segment = 'enterprise'"
-          ]
+          ],
+          "limit": 1000
         }
       ],
       "error": null
@@ -790,7 +807,8 @@
               "alias": "value"
             }
           ],
-          "filter": "fct_orders.customer.region = 'emea'"
+          "filter": "fct_orders.customer.region = 'emea'",
+          "limit": 1000
         }
       ],
       "error": null
@@ -821,7 +839,8 @@
               "alias": "value"
             }
           ],
-          "filter": "fct_orders.order_date in '2025-Q1'"
+          "filter": "fct_orders.order_date in '2025-Q1'",
+          "limit": 1000
         }
       ],
       "error": null
@@ -852,7 +871,8 @@
               "alias": "value"
             }
           ],
-          "filter": "fct_orders.order_date in '2025'"
+          "filter": "fct_orders.order_date in '2025'",
+          "limit": 1000
         }
       ],
       "error": null

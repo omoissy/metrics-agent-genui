@@ -49,7 +49,9 @@ def _serve() -> None:
 
     if not _warehouse_ready():
         build_warehouse()
-    uvicorn.run(app, host="0.0.0.0", port=int(os.environ.get("PORT", "8000")))
+    # The API has no authentication, so it listens on loopback unless HOST says otherwise.
+    host = os.environ.get("HOST", "127.0.0.1")
+    uvicorn.run(app, host=host, port=int(os.environ.get("PORT", "8000")))
 
 
 def _warehouse_ready() -> bool:

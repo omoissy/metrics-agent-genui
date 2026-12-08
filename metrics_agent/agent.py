@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import json
+import logging
 import os
 import re
+import uuid
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -15,6 +17,8 @@ from metrics_agent.llm import chat, parse_tool_arguments, system_prompt
 from metrics_agent.openui_lang import render_message, render_openui
 from metrics_agent.planner import Plan, UnparsedQuestion, parse_question
 from metrics_agent.values import normalize_rows
+
+logger = logging.getLogger(__name__)
 
 EXAMPLES = [
     "What is completed revenue by customer segment?",
@@ -74,12 +78,13 @@ def _from_plan(question: str, gateway: MetricGateway, plan: Plan) -> MetricAnswe
             error=str(exc),
         )
     except Exception as exc:
+        reference = _log_failure("metric query failed", exc)
         return MetricAnswer(
             question=question,
-            openui=render_message("Metric query failed", str(exc)),
+            openui=render_message("Metric query failed", f"The query could not be run. Reference: {reference}."),
             rows=[],
             queries=list(gateway.queries),
-            error=str(exc),
+            error=f"metric query failed (reference {reference})",
         )
     rows = normalize_rows(result)
     return MetricAnswer(
@@ -144,8 +149,11 @@ def _answer_llm(
                         last_rows = normalize_rows(result)
                         succeeded = True
                         payload = {"columns": list(result.columns), "rows": last_rows}
-                    except Exception as exc:
+                    except QueryRejected as exc:
                         payload = {"error": str(exc)}
+                    except Exception as exc:
+                        reference = _log_failure("tool call failed", exc)
+                        payload = {"error": "query failed", "reference": reference}
                 messages.append(
                     {
                         "role": "tool",
@@ -154,15 +162,16 @@ def _answer_llm(
                     }
                 )
     except (httpx.HTTPError, ConnectionError, TimeoutError) as exc:
+        reference = _log_failure("model call failed", exc)
         return MetricAnswer(
             question=question,
             openui=render_message(
                 "Model unavailable",
-                f"{backend} did not answer ({exc}). Start it, or run with LLM_BACKEND=mock.",
+                f"{backend} did not answer. Start it, or run with LLM_BACKEND=mock. Reference: {reference}.",
             ),
             rows=[],
             queries=list(gateway.queries),
-            error=str(exc),
+            error=f"model unavailable (reference {reference})",
         )
     return MetricAnswer(
         question=question,
@@ -171,6 +180,13 @@ def _answer_llm(
         queries=list(gateway.queries),
         error="no final answer",
     )
+
+
+def _log_failure(what: str, exc: BaseException) -> str:
+    """Log the full error server-side and return a reference id that is safe to show a client."""
+    reference = uuid.uuid4().hex[:12]
+    logger.error("%s [reference %s]", what, reference, exc_info=exc)
+    return reference
 
 
 def _strip_fence(text: str) -> str:

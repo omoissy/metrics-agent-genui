@@ -15,3 +15,4 @@ warehouse/warehouse.duckdb.wal
 *.duckdb
 *.duckdb.wal
 .env
+*.egg-info/

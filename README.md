@@ -24,6 +24,8 @@ flowchart LR
 
 The warehouse is a star schema: `dim_customers`, `dim_date`, `fct_orders`, `fct_subscriptions`. SLayer datasets sit on those marts, with named metrics such as `fct_orders.revenue` and `fct_subscriptions.mrr`, and relationships from each fact to the customer and date dimensions. `query_metrics` accepts `population`, `metrics`, `dimensions`, `filter`, `order`, and `limit`. A SQL statement is rejected.
 
+The gateway (`metrics_agent/gateway.py`) checks every query in three layers. The tool input must be a SLayer query object, and SQL in it is rejected. SLayer then compiles the query without running it, and the compiled SQL must be exactly one `SELECT` (a `WITH` clause is allowed) over the `analytics` schema, with no file, URL, or extension functions such as `read_csv`, `read_parquet`, or `glob`. The row limit is capped at 1000 server-side. Finally, the DuckDB datasource is opened with `access_mode=read_only`, so a write fails in the database even if a check were bypassed. An unexpected error reaches the client as a short message with a reference id, and the details go to the server log.
+
 The React app uses `Renderer` from `@openuidev/react-lang` and `openuiLibrary` from `@openuidev/react-ui`. The default model backend is Ollama's OpenAI-compatible API. `LLM_BACKEND=openai` points at any OpenAI-compatible server. `LLM_BACKEND=mock` uses a deterministic parser so tests and `make demo` run with no model. The mock parser still executes the SLayer query. It does not store answers.
 
 ## Chat
@@ -94,7 +96,7 @@ Each question has a ground-truth SQL statement in `evals/questions.yaml`. That S
 
 This score is the mock parser plus SLayer, not an unconstrained model. The parser covers the grammar in the catalog: revenue, refunds, average order value, order counts, customers, signups, MRR, and subscriptions, with a segment, region, plan, or month breakdown and a year, quarter, or month filter.
 
-The local run used dbt 1.12.8, dbt-duckdb 1.10.1, motley-slayer 2.2.0, and DuckDB 1.5.6. `dbt test` reported `PASS=61`. `pytest` reported `9 passed`.
+The local run used dbt 1.12.8, dbt-duckdb 1.10.1, motley-slayer 2.2.0, and DuckDB 1.5.6. `dbt test` reported `PASS=61`. `pytest` reported `35 passed` with the web dependencies installed (`npm ci --prefix web`); without them the OpenUI parse test is skipped.
 
 ## Metric definitions
 
@@ -110,6 +112,7 @@ The seed generator is `metrics_agent/seeds.py`: 30 customers, 240 orders across 
 - The mock parser misses wording outside its grammar. Ollama or an OpenAI-compatible model can call the same tool, and a reply that never calls it is discarded, but the model can still draw the chart wrong.
 - There is no conversation memory. Each question is one turn.
 - There is no row-level security, authentication, or forecast.
+- Because there is no authentication, `serve` listens on 127.0.0.1 by default. Set `HOST` to listen elsewhere. Request bodies over 16 KiB are refused, and a question is capped at 2000 characters.
 - The OpenUI table pages at 10 rows. The chart still has the full series.
 - The warehouse is one DuckDB file.
 
