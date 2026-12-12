@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from functools import lru_cache
+
 import yaml
 
 from metrics_agent.paths import semantic_dir
@@ -27,3 +29,21 @@ def catalog_text() -> str:
                 f"  metric {doc['name']}.{metric['name']}: {metric.get('description', '')}"
             )
     return "\n".join(lines)
+
+
+@lru_cache(maxsize=1)
+def _semantic_names() -> tuple[frozenset[str], frozenset[str]]:
+    datasets: set[str] = set()
+    metrics: set[str] = set()
+    for path in sorted(semantic_dir().glob("*.yaml")):
+        doc = yaml.safe_load(path.read_text())
+        datasets.add(doc["name"])
+        for metric in doc.get("metrics") or []:
+            metrics.add(f"{doc['name']}.{metric['name']}")
+    return frozenset(datasets), frozenset(metrics)
+
+
+def semantic_names() -> dict[str, set[str]]:
+    """Dataset names and dotted metric names defined in the SLayer YAML."""
+    datasets, metrics = _semantic_names()
+    return {"datasets": set(datasets), "metrics": set(metrics)}

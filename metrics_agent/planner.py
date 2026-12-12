@@ -87,8 +87,17 @@ class Plan:
     kind: str
 
 
+# Requests this read-only agent must decline instead of answering with a nearby metric.
+WRITE_INTENT = re.compile(r"\b(delete|drop|truncate|update|insert|alter|remove|erase|overwrite)\b")
+PERSONAL_FIELDS = re.compile(r"\b(emails?|phones?|phone numbers?|addresses|address|passwords?|ssn)\b")
+
+
 def parse_question(question: str) -> Plan:
     text = " ".join(question.lower().split())
+    if WRITE_INTENT.search(text):
+        raise UnparsedQuestion("This agent only reads governed metrics. It cannot change data.")
+    if PERSONAL_FIELDS.search(text):
+        raise UnparsedQuestion("Personal fields are not in the semantic layer. Ask for an aggregate metric.")
     family = _family(text)
     dimension = _dimension(text)
     period = _period(text)

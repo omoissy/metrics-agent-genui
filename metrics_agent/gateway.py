@@ -19,6 +19,8 @@ from typing import Any
 import sqlglot
 from sqlglot import exp
 
+from metrics_agent.catalog import semantic_names
+
 ALLOWED_FIELDS = {"population", "metrics", "dimensions", "filter", "order", "limit"}
 
 # Server-side cap on rows returned by one query.
@@ -105,6 +107,11 @@ class QueryRejected(ValueError):
 
 
 def assert_slayer_query(query: dict[str, Any]) -> None:
+    """Check the tool arguments against the query_metrics schema.
+
+    Every message names the field and the fix, so a model that gets it back as a tool
+    result can correct the call instead of failing the same way again.
+    """
     if not isinstance(query, dict):
         raise QueryRejected("query_metrics takes one SLayer query object")
     extra = set(query) - ALLOWED_FIELDS
@@ -114,6 +121,26 @@ def assert_slayer_query(query: dict[str, Any]) -> None:
         raise QueryRejected("population is required")
     if not query.get("metrics"):
         raise QueryRejected("metrics are required")
+    metrics = query["metrics"]
+    if not isinstance(metrics, list):
+        raise QueryRejected("metrics must be a list, for example [{\"metric\": \"fct_orders.revenue\"}]")
+    for item in metrics:
+        if _reference(item, "metric") is None:
+            raise QueryRejected('each metric must be "dataset.metric" or an object with a "metric" string')
+    if "dimensions" in query:
+        dimensions = query["dimensions"]
+        if not isinstance(dimensions, list):
+            raise QueryRejected('dimensions must be a list, for example [{"field": "fct_orders.status"}]')
+        for item in dimensions:
+            if _reference(item, "field") is None:
+                raise QueryRejected('each dimension must be a field name or an object with a "field" string')
+    if "filter" in query:
+        value = query["filter"]
+        filters = value if isinstance(value, list) else [value]
+        if not filters or not all(isinstance(item, str) and item.strip() for item in filters):
+            raise QueryRejected("filter must be a string or a list of strings")
+    if "order" in query and not isinstance(query["order"], list):
+        raise QueryRejected("order must be a list")
     if "limit" in query:
         limit = query["limit"]
         if isinstance(limit, bool) or not isinstance(limit, int) or limit < 1:
@@ -121,6 +148,34 @@ def assert_slayer_query(query: dict[str, Any]) -> None:
     blob = json.dumps(query)
     if ";" in blob or re.search(r"\bselect\b", blob, flags=re.IGNORECASE):
         raise QueryRejected("raw SQL is not allowed; query metrics through SLayer")
+
+
+def _reference(item: Any, key: str) -> str | None:
+    """Return the dotted name in a metric or dimension entry, or None if it has none."""
+    if isinstance(item, dict):
+        item = item.get(key)
+    if isinstance(item, str) and item.strip():
+        return item.strip()
+    return None
+
+
+def assert_known_references(query: dict[str, Any], catalog: dict[str, set[str]]) -> None:
+    """Reject a population or metric that the semantic layer does not define.
+
+    A made-up metric name would otherwise fail deep inside SLayer and reach the model as
+    an opaque error. Here it gets the list of names it can use.
+    """
+    datasets = catalog["datasets"]
+    if query["population"] not in datasets:
+        raise QueryRejected(
+            f"unknown population {query['population']!r}; use one of: " + ", ".join(sorted(datasets))
+        )
+    known = catalog["metrics"]
+    for item in query["metrics"]:
+        name = _reference(item, "metric")
+        if name not in known:
+            options = sorted(m for m in known if m.startswith(query["population"] + "."))
+            raise QueryRejected(f"unknown metric {name!r}; {query['population']} defines: " + ", ".join(options))
 
 
 def cap_limit(query: dict[str, Any], max_rows: int = MAX_ROWS) -> dict[str, Any]:
@@ -179,13 +234,20 @@ def assert_read_only_sql(sql: str, max_rows: int = MAX_ROWS) -> None:
 
 
 class MetricGateway:
-    def __init__(self, engine: Any, max_rows: int = MAX_ROWS) -> None:
+    def __init__(
+        self,
+        engine: Any,
+        max_rows: int = MAX_ROWS,
+        catalog: dict[str, set[str]] | None = None,
+    ) -> None:
         self.engine = engine
         self.max_rows = max_rows
+        self.catalog = catalog if catalog is not None else semantic_names()
         self.queries: list[dict[str, Any]] = []
 
     def query(self, query: dict[str, Any]) -> Any:
         assert_slayer_query(query)
+        assert_known_references(query, self.catalog)
         capped = cap_limit(query, self.max_rows)
         self.queries.append(capped)
         compiled = self.engine.execute_sync(query=capped, dry_run=True)
