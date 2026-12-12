@@ -7,13 +7,16 @@ export PYTHONPATH := $(CURDIR)
 export DO_NOT_TRACK := 1
 export SLAYER_USAGE_REPORTING := off
 
-.PHONY: demo warehouse test eval serve
+.PHONY: demo warehouse test eval tool-eval serve
 
 warehouse:
 	$(PY) -m metrics_agent build
 
 eval: warehouse
 	LLM_BACKEND=mock $(PY) -m metrics_agent eval
+
+tool-eval: warehouse
+	LLM_BACKEND=$${LLM_BACKEND:-mock} $(PY) -m metrics_agent tool-eval
 
 test: warehouse
 	$(PY) -m metrics_agent test-dbt

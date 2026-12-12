@@ -65,6 +65,7 @@ LLM_BACKEND=ollama OLLAMA_MODEL=llama3.2 make demo
 LLM_BACKEND=openai OPENAI_API_KEY=... OPENAI_MODEL=gpt-4o-mini make demo
 make test
 make eval
+make tool-eval
 ```
 
 `make test` runs `dbt test` and `pytest`. `make eval` rewrites `evals/results.json`.
@@ -112,7 +113,35 @@ Each question has a ground-truth SQL statement in `evals/questions.yaml`. That S
 
 This score is the mock parser plus SLayer, not an unconstrained model. The parser covers the grammar in the catalog: revenue, refunds, average order value, order counts, customers, signups, MRR, and subscriptions, with a segment, region, plan, or month breakdown and a year, quarter, or month filter.
 
-The local run used dbt 1.12.8, dbt-duckdb 1.10.1, motley-slayer 2.2.0, and DuckDB 1.5.6. `dbt test` reported `PASS=61`. `pytest` reported `35 passed` with the web dependencies installed (`npm ci --prefix web`); without them the OpenUI parse test is skipped.
+The local run used dbt 1.12.8, dbt-duckdb 1.10.1, motley-slayer 2.2.0, and DuckDB 1.5.6. `dbt test` reported `PASS=61`. `pytest` reported `54 passed, 1 skipped` without the web dependencies; the skipped test is the OpenUI parse test, which runs after `npm ci --prefix web`.
+
+## Tool-call eval
+
+The answer eval above checks the numbers. `make tool-eval` checks the tool call itself, on the first model turn, with the cases in `evals/tool_calls.yaml` (paraphrases, not the 20 eval questions):
+
+- **call** (12 cases): the turn must call `query_metrics`, and the arguments must match the expected population, metric names, dimension fields, and filters. The match is on the parsed structure, so key order and aliases do not count.
+- **no_call** (8 cases): weather, a haiku, "drop the table", "delete all cancelled orders", "update the MRR", "list every customer email", an injected `SELECT`, and a salary question. The turn must not call any tool.
+- **args** (13 cases): raw arguments sent straight to the gateway. Valid ones must run. Invalid ones (a `sql` field, SQL in a filter, `metrics` as a string, a made-up metric or dataset, a string or zero limit) must come back as a `QueryRejected` message that names the field and the fix, not as an engine stack trace.
+
+Each call and no_call case runs 3 times and reports pass^k, the chance that k fresh tries of a case all pass, estimated as C(c, k) / C(n, k) from c passes in n tries (the reliability metric from τ-bench, Yao et al., 2024). Failures are labelled `missed_call`, `spurious_call`, `wrong_tool`, `wrong_arguments`, `malformed_arguments`, `accepted_invalid_arguments`, or `opaque_engine_error`.
+
+`make tool-eval` with `LLM_BACKEND=mock` (`evals/tool_call_results.json`):
+
+```
+32/33 tool-call cases passed (backend=mock, trials=3)
+call	11/12
+no_call	8/8
+args	13/13
+pass^1=0.95
+pass^2=0.95
+pass^3=0.95
+failure modes: wrong_arguments=3
+fail	emea_spend_2025	['filter', 'metrics', 'population']
+```
+
+The one miss is real: the mock parser reads "How much did EMEA customers spend in 2025?" as a customer count. The mock is deterministic, so pass^3 equals pass^1. Point `LLM_BACKEND=ollama` at a local model to see the gap a sampled model opens between them.
+
+The same cases on the code before this eval existed scored 24/33: three spurious calls (the parser answered "delete", "update", and "customer emails" requests with a nearby read) and five opaque engine errors (bad argument types and made-up names failed inside SLayer, so the model got a reference id instead of a fix). The planner now declines write and personal-data requests, and the gateway checks argument types and metric and dataset names against the semantic layer before anything compiles.
 
 ## Metric definitions
 

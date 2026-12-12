@@ -31,6 +31,11 @@ def main(argv: list[str] | None = None) -> None:
             mark = "pass" if item["passed"] else "fail"
             print(f"{mark}\t{item['id']}")
         return
+    if command == "tool-eval":
+        from metrics_agent.tool_eval import main as tool_eval_main
+
+        tool_eval_main()
+        return
     if command == "serve":
         _serve()
         return
@@ -39,7 +44,7 @@ def main(argv: list[str] | None = None) -> None:
         build_warehouse()
         _serve()
         return
-    raise SystemExit("commands: build, test-dbt, eval, serve, demo")
+    raise SystemExit("commands: build, test-dbt, eval, tool-eval, serve, demo")
 
 
 def _serve() -> None:
