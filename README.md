@@ -1,6 +1,22 @@
 # metrics-agent-genui
 
+[![ci](https://github.com/omoissy/metrics-agent-genui/actions/workflows/ci.yml/badge.svg)](https://github.com/omoissy/metrics-agent-genui/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)
+
 An analytics agent that answers business metric questions through a governed semantic layer and replies with generated UI.
+
+**Headline result:** 20 of 20 eval questions return the right numbers through the governed path (dbt models, SLayer metrics, read-only DuckDB), and `dbt test` passes 61 checks ([Eval](#eval)).
+
+> **Limits:** the 20/20 comes from a deterministic mock parser that turns each question into a SLayer query, not from a language model. A live-model eval run is planned.
+
+![Chat answering "What is completed revenue by customer segment?" with a chart and a table](assets/chat-revenue-by-segment.png)
+
+**Quickstart** (Python 3.11+, Node 22+, Make), then open http://127.0.0.1:8000:
+
+```bash
+make demo
+```
 
 ## Problem
 
