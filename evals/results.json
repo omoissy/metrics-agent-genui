@@ -75,16 +75,16 @@
       "passed": true,
       "expected": [
         {
+          "dim": "enterprise",
+          "value": 15994.8
+        },
+        {
           "dim": "mid_market",
           "value": 15635.8
         },
         {
           "dim": "smb",
           "value": 15699.6
-        },
-        {
-          "dim": "enterprise",
-          "value": 15994.8
         }
       ],
       "actual": [
@@ -138,12 +138,12 @@
           "value": 19416.64
         },
         {
-          "dim": "emea",
-          "value": 14428.14
-        },
-        {
           "dim": "apac",
           "value": 13485.42
+        },
+        {
+          "dim": "emea",
+          "value": 14428.14
         }
       ],
       "actual": [
@@ -351,15 +351,15 @@
       "passed": true,
       "expected": [
         {
+          "dim": "enterprise",
+          "value": 10
+        },
+        {
           "dim": "mid_market",
           "value": 10
         },
         {
           "dim": "smb",
-          "value": 10
-        },
-        {
-          "dim": "enterprise",
           "value": 10
         }
       ],
@@ -441,16 +441,16 @@
       "passed": true,
       "expected": [
         {
-          "dim": "starter",
-          "value": 490.0
+          "dim": "growth",
+          "value": 1490.0
         },
         {
           "dim": "scale",
           "value": 2495.0
         },
         {
-          "dim": "growth",
-          "value": 1490.0
+          "dim": "starter",
+          "value": 490.0
         }
       ],
       "actual": [
@@ -566,16 +566,16 @@
           "value": 4139.8
         },
         {
-          "dim": "2025-08",
-          "value": 3939.46
-        },
-        {
-          "dim": "2025-09",
-          "value": 4188.92
+          "dim": "2025-02",
+          "value": 3894.98
         },
         {
           "dim": "2025-03",
           "value": 3674.16
+        },
+        {
+          "dim": "2025-04",
+          "value": 3661.46
         },
         {
           "dim": "2025-05",
@@ -586,12 +586,16 @@
           "value": 3841.86
         },
         {
-          "dim": "2025-12",
-          "value": 3818.46
+          "dim": "2025-07",
+          "value": 3935.96
         },
         {
-          "dim": "2025-02",
-          "value": 3894.98
+          "dim": "2025-08",
+          "value": 3939.46
+        },
+        {
+          "dim": "2025-09",
+          "value": 4188.92
         },
         {
           "dim": "2025-10",
@@ -602,12 +606,8 @@
           "value": 3798.76
         },
         {
-          "dim": "2025-04",
-          "value": 3661.46
-        },
-        {
-          "dim": "2025-07",
-          "value": 3935.96
+          "dim": "2025-12",
+          "value": 3818.46
         }
       ],
       "actual": [
@@ -694,15 +694,15 @@
       "passed": true,
       "expected": [
         {
+          "dim": "enterprise",
+          "value": 65
+        },
+        {
           "dim": "mid_market",
           "value": 65
         },
         {
           "dim": "smb",
-          "value": 65
-        },
-        {
-          "dim": "enterprise",
           "value": 65
         }
       ],

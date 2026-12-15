@@ -7,7 +7,7 @@ export PYTHONPATH := $(CURDIR)
 export DO_NOT_TRACK := 1
 export SLAYER_USAGE_REPORTING := off
 
-.PHONY: demo warehouse test eval tool-eval serve lint typecheck no-suppressions fmt
+.PHONY: demo warehouse test eval tool-eval check ask serve lint typecheck no-suppressions fmt
 
 warehouse:
 	$(PY) -m metrics_agent build
@@ -37,6 +37,14 @@ lint: no-suppressions typecheck
 fmt:
 	$(PY) -m ruff check --fix .
 	$(PY) -m ruff format .
+
+## Ask one question from the command line: make ask Q="What is current MRR?"
+ask: warehouse
+	LLM_BACKEND=$${LLM_BACKEND:-mock} $(PY) -m metrics_agent ask "$(Q)"
+
+## Proof a change works: rerun both evals and fail if their committed results change.
+check: test eval tool-eval
+	git diff --exit-code -- evals/
 
 serve:
 	LLM_BACKEND=$${LLM_BACKEND:-ollama} $(PY) -m metrics_agent serve

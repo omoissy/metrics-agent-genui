@@ -35,7 +35,9 @@ def expected_rows(question: dict[str, Any]) -> list[dict]:
     if question["shape"] == "scalar":
         value = plain(fetched[0][0]) if fetched else None
         return [{"dim": None, "value": value}]
-    return [{"dim": plain(row[0]), "value": plain(row[1])} for row in fetched]
+    rows = [{"dim": plain(row[0]), "value": plain(row[1])} for row in fetched]
+    # The ground-truth SQL has no ORDER BY; sort so evals/results.json is the same every run.
+    return sorted(rows, key=_sort_key)
 
 
 def rows_match(expected: list[dict], actual: list[dict], kind: str) -> bool:

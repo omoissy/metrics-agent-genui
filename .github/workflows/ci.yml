@@ -25,7 +25,7 @@ jobs:
       - name: Audit web dependencies
         run: npm audit --prefix web --audit-level=high
       - run: make lint
-      - run: make test
+      - run: make check
       - name: Audit Python dependencies
         run: |
           python -m pip install pip-audit
