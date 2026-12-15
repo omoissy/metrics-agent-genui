@@ -17,6 +17,7 @@ import re
 from typing import Any
 
 import sqlglot
+from slayer.core.errors import UnknownReferenceError
 from sqlglot import exp
 
 from metrics_agent.catalog import semantic_names
@@ -192,6 +193,19 @@ def assert_known_references(query: dict[str, Any], catalog: dict[str, set[str]])
             )
 
 
+def unknown_reference_message(exc: UnknownReferenceError) -> str:
+    """Name the reference SLayer could not resolve and what it can use instead.
+
+    A dimension, filter or order field that does not exist is caught while SLayer compiles
+    the query. Its suggestion lists the dataset's fields and metrics, so the model can fix
+    the call. Nothing else from the engine error is passed on.
+    """
+    message = f"unknown reference {exc.name!r}"
+    if exc.suggestion:
+        message += f"; {exc.suggestion}"
+    return message
+
+
 def cap_limit(query: dict[str, Any], max_rows: int = MAX_ROWS) -> dict[str, Any]:
     """Return a copy of the query whose limit is at most ``max_rows``."""
     capped = dict(query)
@@ -267,6 +281,9 @@ class MetricGateway:
         assert_known_references(query, self.catalog)
         capped = cap_limit(query, self.max_rows)
         self.queries.append(capped)
-        compiled = self.engine.execute_sync(query=capped, dry_run=True)
+        try:
+            compiled = self.engine.execute_sync(query=capped, dry_run=True)
+        except UnknownReferenceError as exc:
+            raise QueryRejected(unknown_reference_message(exc)) from exc
         assert_read_only_sql(getattr(compiled, "sql", None), self.max_rows)
         return self.engine.execute_sync(query=capped)
