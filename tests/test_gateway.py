@@ -50,3 +50,33 @@ def test_an_unknown_field_is_rejected_with_its_name_and_the_valid_fields(engine,
     message = str(caught.value)
     assert message.startswith(f"unknown reference {bad!r}")
     assert "status" in message and "revenue" in message  # what the model can use instead
+
+
+@pytest.mark.parametrize(
+    "condition",
+    [
+        "fct_orders.customer_id = 'completed'",
+        "fct_orders.status in '2025'",
+        "fct_orders.customer_id in 1",
+    ],
+    ids=["text-beside-a-number", "date-period-on-text", "in-without-a-list"],
+)
+def test_a_filter_of_the_wrong_type_is_rejected_with_the_reason(engine, condition):
+    with pytest.raises(QueryRejected) as caught:
+        MetricGateway(engine).query({**REVENUE, "filter": condition})
+    message = str(caught.value)
+    assert message.startswith("query refused by the semantic layer: ")
+    assert "\n" not in message  # one line, not the engine's location and scope lines
+
+
+def test_a_dimension_two_paths_reach_is_rejected_with_the_reason(engine):
+    query = {
+        "population": "dim_date",
+        "metrics": [{"metric": "dim_customers.customer_count"}],
+        "dimensions": [{"field": "dim_date.date_key", "alias": "dim"}],
+    }
+    with pytest.raises(QueryRejected) as caught:
+        MetricGateway(engine).query(query)
+    message = str(caught.value)
+    assert message.startswith("query refused by the semantic layer: ")
+    assert "dim_date.date_key" in message and len(message) <= 340
