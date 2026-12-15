@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import os
 import sys
 
@@ -31,6 +32,11 @@ def main(argv: list[str] | None = None) -> None:
             mark = "pass" if item["passed"] else "fail"
             print(f"{mark}\t{item['id']}")
         return
+    if command == "ask":
+        if len(args) < 2:
+            raise SystemExit('usage: metrics-agent ask "What is current MRR?"')
+        _ask(" ".join(args[1:]))
+        return
     if command == "tool-eval":
         from metrics_agent.tool_eval import main as tool_eval_main
 
@@ -44,7 +50,29 @@ def main(argv: list[str] | None = None) -> None:
         build_warehouse()
         _serve()
         return
-    raise SystemExit("commands: build, test-dbt, eval, tool-eval, serve, demo")
+    raise SystemExit("commands: build, test-dbt, eval, ask, tool-eval, serve, demo")
+
+
+def _ask(question: str) -> None:
+    """Answer one question the way the API does and print what it returns.
+
+    Exits 1 when the answer carries an error, so a script can use it as a check.
+    """
+    from metrics_agent.agent import answer_question
+    from metrics_agent.semantic import open_engine
+
+    if not _warehouse_ready():
+        build_warehouse()
+    engine = open_engine()
+    try:
+        backend = os.environ.get("LLM_BACKEND", "mock")
+        answer = answer_question(question, engine=engine, backend=backend)
+    finally:
+        engine.close()
+    print(answer.openui)
+    print(json.dumps({"rows": answer.rows, "queries": answer.queries, "error": answer.error}))
+    if answer.error:
+        raise SystemExit(1)
 
 
 def _serve() -> None:
