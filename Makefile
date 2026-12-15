@@ -49,8 +49,11 @@ check: test eval tool-eval
 serve:
 	LLM_BACKEND=$${LLM_BACKEND:-ollama} $(PY) -m metrics_agent serve
 
+# demo makes .venv on a fresh clone, unless you pass PY=... to use another Python.
+DEMO_PY := $(if $(filter command line environment,$(origin PY)),$(PY),.venv/bin/python)
+
 demo:
-	@if [ ! -x .venv/bin/python ]; then python3 -m venv .venv && .venv/bin/pip install -e ".[dev]"; fi
+	@if [ "$(DEMO_PY)" = .venv/bin/python ] && [ ! -x .venv/bin/python ]; then python3 -m venv .venv && .venv/bin/pip install -e ".[dev]"; fi
 	cd web && npm ci && npm run build
-	LLM_BACKEND=$${LLM_BACKEND:-mock} .venv/bin/python -m metrics_agent build
-	LLM_BACKEND=$${LLM_BACKEND:-mock} .venv/bin/python -m metrics_agent serve
+	LLM_BACKEND=$${LLM_BACKEND:-mock} $(DEMO_PY) -m metrics_agent build
+	LLM_BACKEND=$${LLM_BACKEND:-mock} $(DEMO_PY) -m metrics_agent serve

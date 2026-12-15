@@ -60,7 +60,7 @@ A short capture of that stream: [assets/chat-revenue-by-segment.gif](assets/chat
 make demo
 ```
 
-That creates `.venv` if needed, installs Python dependencies, builds the web app, builds the warehouse, and serves http://127.0.0.1:8000 with `LLM_BACKEND=mock`.
+That creates `.venv` if needed, installs Python dependencies, builds the web app, builds the warehouse, and serves http://127.0.0.1:8000 with `LLM_BACKEND=mock`. To use a Python you already set up, run `make demo PY=path/to/python`.
 
 ```bash
 LLM_BACKEND=ollama OLLAMA_MODEL=llama3.2 make demo
@@ -116,7 +116,7 @@ Each question has a ground-truth SQL statement in `evals/questions.yaml`. That S
 
 This score is the mock parser plus SLayer, not an unconstrained model. The parser covers the grammar in the catalog: revenue, refunds, average order value, order counts, customers, signups, MRR, and subscriptions, with a segment, region, plan, or month breakdown and a year, quarter, or month filter.
 
-The local run used dbt 1.12.8, dbt-duckdb 1.10.1, motley-slayer 2.2.0, and DuckDB 1.5.6. `dbt test` reported `PASS=61`. `pytest` reported `54 passed, 1 skipped` without the web dependencies; the skipped test is the OpenUI parse test, which runs after `npm ci --prefix web`.
+The project pins motley-slayer 2.2.0 and dbt-duckdb 1.11.1 (`tests/test_readme.py` fails if this line and `pyproject.toml` disagree). `make check` runs `dbt test`, `pytest`, and both evals, then fails if `evals/` changed. Without the web dependencies one test is skipped: the OpenUI parse test, which runs after `npm ci --prefix web`.
 
 ## Tool-call eval
 
