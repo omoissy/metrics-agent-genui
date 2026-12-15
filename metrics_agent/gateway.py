@@ -210,8 +210,11 @@ def _cte_names(tree: exp.Expression) -> set[str]:
     return {cte.alias_or_name.lower() for cte in tree.find_all(exp.CTE)}
 
 
-def assert_read_only_sql(sql: str, max_rows: int = MAX_ROWS) -> None:
-    """Accept exactly one SELECT or WITH ... SELECT over the allowed schemas, capped at ``max_rows``."""
+def assert_read_only_sql(sql: object, max_rows: int = MAX_ROWS) -> None:
+    """Accept exactly one SELECT or WITH ... SELECT over the allowed schemas.
+
+    The query must be capped at ``max_rows``.
+    """
     if not isinstance(sql, str) or not sql.strip():
         raise QueryRejected("compiled query is empty")
     try:

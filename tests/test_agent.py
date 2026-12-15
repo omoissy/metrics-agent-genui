@@ -3,9 +3,9 @@ import json
 import httpx
 
 from metrics_agent.agent import answer_question
+from metrics_agent.paths import warehouse_dir
 from metrics_agent.planner import parse_question
 from metrics_agent.seeds import write_seeds
-from metrics_agent.paths import warehouse_dir
 
 
 def test_seeds_match_the_generator(warehouse, tmp_path):
@@ -56,6 +56,12 @@ def test_llm_must_call_slayer_before_showing_a_number(engine):
     assert "99999" not in answer.openui
 
 
+CUSTOMER_COUNT_QUERY = {
+    "population": "dim_customers",
+    "metrics": [{"metric": "dim_customers.customer_count", "alias": "value"}],
+}
+
+
 def test_llm_tool_loop_runs_the_slayer_query(engine, monkeypatch):
     monkeypatch.setenv("OPENAI_API_KEY", "test-key")
     calls = []
@@ -78,17 +84,7 @@ def test_llm_tool_loop_runs_the_slayer_query(engine, monkeypatch):
                                         "type": "function",
                                         "function": {
                                             "name": "query_metrics",
-                                            "arguments": json.dumps(
-                                                {
-                                                    "population": "dim_customers",
-                                                    "metrics": [
-                                                        {
-                                                            "metric": "dim_customers.customer_count",
-                                                            "alias": "value",
-                                                        }
-                                                    ],
-                                                }
-                                            ),
+                                            "arguments": json.dumps(CUSTOMER_COUNT_QUERY),
                                         },
                                     }
                                 ],

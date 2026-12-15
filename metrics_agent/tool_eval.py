@@ -21,6 +21,7 @@ import json
 import os
 from collections import Counter
 from math import comb
+from pathlib import Path
 from typing import Any
 
 import httpx
@@ -36,11 +37,11 @@ from metrics_agent.warehouse import build_warehouse
 TOOL_NAME = "query_metrics"
 
 
-def cases_path():
+def cases_path() -> Path:
     return repo_root() / "evals" / "tool_calls.yaml"
 
 
-def results_path():
+def results_path() -> Path:
     return repo_root() / "evals" / "tool_call_results.json"
 
 
@@ -252,7 +253,8 @@ def write_tool_results(report: dict[str, Any]) -> None:
 
 def print_report(report: dict[str, Any]) -> None:
     print(
-        f"{report['passed']}/{report['cases']} tool-call cases passed (backend={report['backend']}, trials={report['trials']})"
+        f"{report['passed']}/{report['cases']} tool-call cases passed "
+        f"(backend={report['backend']}, trials={report['trials']})"
     )
     for name, bucket in report["by_category"].items():
         print(f"{name}\t{bucket['passed']}/{bucket['cases']}")

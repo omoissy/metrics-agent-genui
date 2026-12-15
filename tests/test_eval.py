@@ -18,7 +18,7 @@ def test_eval_accuracy(warehouse):
     assert [item["id"] for item in committed["results"]] == [
         item["id"] for item in report["results"]
     ]
-    for fresh, stored in zip(report["results"], committed["results"]):
+    for fresh, stored in zip(report["results"], committed["results"], strict=True):
         assert fresh["passed"] is True
         assert stored["passed"] is True
         assert fresh["actual"] == stored["actual"]

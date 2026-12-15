@@ -43,7 +43,7 @@ def rows_match(expected: list[dict], actual: list[dict], kind: str) -> bool:
         return False
     left = sorted(expected, key=_sort_key)
     right = sorted(actual, key=_sort_key)
-    for one, other in zip(left, right):
+    for one, other in zip(left, right, strict=True):
         if str(one["dim"]) != str(other["dim"]):
             return False
         if not values_match(one["value"], other["value"], kind):
@@ -51,7 +51,7 @@ def rows_match(expected: list[dict], actual: list[dict], kind: str) -> bool:
     return True
 
 
-def values_match(expected: object, actual: object, kind: str) -> bool:
+def values_match(expected: float | str | None, actual: float | str | None, kind: str) -> bool:
     if expected is None or actual is None:
         return expected is None and actual is None
     if kind == "count":

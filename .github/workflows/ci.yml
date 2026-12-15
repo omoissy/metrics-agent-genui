@@ -24,6 +24,7 @@ jobs:
       # npm's only offered fix is a breaking downgrade of @openuidev/react-ui.
       - name: Audit web dependencies
         run: npm audit --prefix web --audit-level=high
+      - run: make lint
       - run: make test
       - name: Audit Python dependencies
         run: |

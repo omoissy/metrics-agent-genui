@@ -14,7 +14,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8"]
+dev = ["pytest>=8", "ruff>=0.17.7", "mypy>=2.4", "types-PyYAML"]
 
 [project.scripts]
 metrics-agent = "metrics_agent.cli:main"
@@ -33,3 +33,22 @@ testpaths = ["tests"]
 line-length = 100
 target-version = "py311"
 extend-exclude = ["web"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF100"]
+
+[tool.mypy]
+files = ["metrics_agent", "tests"]
+python_version = "3.11"
+check_untyped_defs = true
+warn_unused_ignores = true
+
+[[tool.mypy.overrides]]
+module = ["metrics_agent.*"]
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+
+# SLayer ships no type information; its results are typed at the boundary in values.py.
+[[tool.mypy.overrides]]
+module = ["slayer.*"]
+ignore_missing_imports = true

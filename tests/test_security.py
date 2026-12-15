@@ -86,7 +86,8 @@ def test_reads_outside_the_marts_schema_are_rejected():
 
 def test_a_capped_select_with_a_cte_is_accepted():
     assert_read_only_sql(
-        "WITH t AS (SELECT amount FROM analytics.fct_orders) SELECT SUM(amount) AS value FROM t LIMIT 1000"
+        "WITH t AS (SELECT amount FROM analytics.fct_orders) "
+        "SELECT SUM(amount) AS value FROM t LIMIT 1000"
     )
 
 
@@ -127,7 +128,8 @@ def test_warehouse_connection_is_read_only(warehouse):
     db = sa.create_engine(connection_string())
     try:
         with db.connect() as conn:
-            assert conn.exec_driver_sql("SELECT COUNT(*) FROM analytics.fct_orders").scalar() > 0
+            orders = conn.exec_driver_sql("SELECT COUNT(*) FROM analytics.fct_orders").scalar()
+            assert orders is not None and orders > 0
             with pytest.raises(Exception, match="read-only"):
                 conn.exec_driver_sql("CREATE TABLE analytics.pwn AS SELECT 1 AS x")
     finally:
@@ -141,6 +143,7 @@ def test_query_failure_returns_a_generic_error_with_a_reference():
         engine=StubEngine(error=RuntimeError(secret)),
         backend="mock",
     )
+    assert answer.error is not None
     assert answer.error.startswith("metric query failed (reference ")
     assert "/home/someone" not in answer.error
     assert "/home/someone" not in answer.openui
@@ -155,6 +158,7 @@ def test_model_failure_returns_a_generic_error_with_a_reference():
     answer = answer_question(
         "What is current MRR?", engine=StubEngine(), backend="ollama", client=client
     )
+    assert answer.error is not None
     assert answer.error.startswith("model unavailable (reference ")
     assert "secret-token-abc" not in answer.openui
     assert "10.0.0.5" not in answer.openui
@@ -174,7 +178,7 @@ def test_request_body_size_is_limited():
 def test_server_binds_loopback_by_default(monkeypatch):
     import uvicorn
 
-    seen = {}
+    seen: dict[str, object] = {}
     monkeypatch.delenv("HOST", raising=False)
     monkeypatch.setattr(cli, "_warehouse_ready", lambda: True)
     monkeypatch.setattr(uvicorn, "run", lambda app, host, port: seen.update(host=host, port=port))

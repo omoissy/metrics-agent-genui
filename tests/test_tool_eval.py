@@ -4,13 +4,13 @@ import httpx
 import pytest
 
 from metrics_agent import tool_eval
+from metrics_agent.catalog import semantic_names
 from metrics_agent.gateway import (
     MetricGateway,
     QueryRejected,
     assert_known_references,
     assert_slayer_query,
 )
-from metrics_agent.catalog import semantic_names
 from metrics_agent.planner import UnparsedQuestion, parse_question
 from metrics_agent.tool_eval import first_tool_call, pass_hat_k, run_tool_eval, score_turn
 

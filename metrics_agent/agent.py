@@ -122,7 +122,8 @@ def _answer_llm(
                         question=question,
                         openui=render_message(
                             "No metric query",
-                            "The model answered without calling SLayer, so this reply has no figures.",
+                            "The model answered without calling SLayer, "
+                            "so this reply has no figures.",
                         ),
                         rows=[],
                         queries=list(gateway.queries),
@@ -145,6 +146,7 @@ def _answer_llm(
             for call in tool_calls:
                 function = call.get("function") or {}
                 name = function.get("name")
+                payload: dict[str, Any]
                 if name != "query_metrics":
                     payload = {"error": "only query_metrics is available"}
                 else:
@@ -172,7 +174,8 @@ def _answer_llm(
             question=question,
             openui=render_message(
                 "Model unavailable",
-                f"{backend} did not answer. Start it, or run with LLM_BACKEND=mock. Reference: {reference}.",
+                f"{backend} did not answer. Start it, or run with LLM_BACKEND=mock. "
+                f"Reference: {reference}.",
             ),
             rows=[],
             queries=list(gateway.queries),
