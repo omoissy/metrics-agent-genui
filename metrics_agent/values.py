@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping, Sequence
 from datetime import date, datetime
 from decimal import Decimal
+from typing import Any, Protocol
 
 
 def plain(value: object) -> object:
@@ -16,7 +18,13 @@ def plain(value: object) -> object:
     return value
 
 
-def normalize_rows(result: object) -> list[dict]:
+class QueryResult(Protocol):
+    """What the semantic layer returns: one mapping per row."""
+
+    data: Sequence[Mapping[str, Any]]
+
+
+def normalize_rows(result: QueryResult) -> list[dict[str, Any]]:
     rows = []
     for raw in result.data:
         rows.append({"dim": plain(raw.get("dim")), "value": plain(raw.get("value"))})

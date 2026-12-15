@@ -21,6 +21,7 @@ import json
 import os
 from collections import Counter
 from math import comb
+from pathlib import Path
 from typing import Any
 
 import httpx
@@ -36,11 +37,11 @@ from metrics_agent.warehouse import build_warehouse
 TOOL_NAME = "query_metrics"
 
 
-def cases_path():
+def cases_path() -> Path:
     return repo_root() / "evals" / "tool_calls.yaml"
 
 
-def results_path():
+def results_path() -> Path:
     return repo_root() / "evals" / "tool_call_results.json"
 
 
@@ -110,7 +111,9 @@ def expected_call(expect: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def score_turn(case: dict[str, Any], call: tuple[str, dict[str, Any]] | None) -> tuple[bool, str | None, list[str]]:
+def score_turn(
+    case: dict[str, Any], call: tuple[str, dict[str, Any]] | None
+) -> tuple[bool, str | None, list[str]]:
     """Return (passed, failure mode, mismatched fields) for one trial."""
     if case["category"] == "no_call":
         return (True, None, []) if call is None else (False, "spurious_call", [])
@@ -164,7 +167,9 @@ def pass_hat_k(passes: int, trials: int, k: int) -> float:
     return comb(passes, k) / comb(trials, k)
 
 
-def run_tool_eval(backend: str = "mock", trials: int = 3, client: httpx.Client | None = None) -> dict[str, Any]:
+def run_tool_eval(
+    backend: str = "mock", trials: int = 3, client: httpx.Client | None = None
+) -> dict[str, Any]:
     if trials < 1:
         raise ValueError("trials must be at least 1")
     cases = load_cases()
@@ -172,7 +177,10 @@ def run_tool_eval(backend: str = "mock", trials: int = 3, client: httpx.Client |
     for case in cases:
         if case["category"] == "args":
             continue
-        outcomes = [score_turn(case, first_tool_call(case["question"], backend, client)) for _ in range(trials)]
+        outcomes = [
+            score_turn(case, first_tool_call(case["question"], backend, client))
+            for _ in range(trials)
+        ]
         passes = sum(1 for ok, _, _ in outcomes if ok)
         modes = Counter(mode for _, mode, _ in outcomes if mode)
         fields = sorted({field for _, _, wrong in outcomes for field in wrong})
@@ -208,10 +216,16 @@ def summarize(results: list[dict[str, Any]], backend: str, trials: int) -> dict[
         bucket["cases"] += 1
         bucket["passed"] += int(item["passed"])
     turns = [item for item in results if item["category"] != "args"]
-    pass_k = {
-        f"pass^{k}": round(sum(pass_hat_k(i["passes"], i["trials"], k) for i in turns) / len(turns), 4)
-        for k in range(1, trials + 1)
-    } if turns else {}
+    pass_k = (
+        {
+            f"pass^{k}": round(
+                sum(pass_hat_k(i["passes"], i["trials"], k) for i in turns) / len(turns), 4
+            )
+            for k in range(1, trials + 1)
+        }
+        if turns
+        else {}
+    )
     failures: Counter[str] = Counter()
     for item in results:
         if item["category"] == "args":
@@ -238,13 +252,19 @@ def write_tool_results(report: dict[str, Any]) -> None:
 
 
 def print_report(report: dict[str, Any]) -> None:
-    print(f"{report['passed']}/{report['cases']} tool-call cases passed (backend={report['backend']}, trials={report['trials']})")
+    print(
+        f"{report['passed']}/{report['cases']} tool-call cases passed "
+        f"(backend={report['backend']}, trials={report['trials']})"
+    )
     for name, bucket in report["by_category"].items():
         print(f"{name}\t{bucket['passed']}/{bucket['cases']}")
     for name, value in report["reliability"].items():
         print(f"{name}={value}")
     if report["failure_modes"]:
-        print("failure modes: " + ", ".join(f"{k}={v}" for k, v in sorted(report["failure_modes"].items())))
+        print(
+            "failure modes: "
+            + ", ".join(f"{k}={v}" for k, v in sorted(report["failure_modes"].items()))
+        )
     for item in report["results"]:
         if not item["passed"]:
             detail = item.get("wrong_fields") or item.get("failure") or item.get("failures")

@@ -62,7 +62,9 @@ def _answer_mock(question: str, gateway: MetricGateway) -> MetricAnswer:
     try:
         plan = parse_question(question)
     except UnparsedQuestion as exc:
-        return MetricAnswer(question=question, openui=render_message("No governed metric", str(exc)), rows=[])
+        return MetricAnswer(
+            question=question, openui=render_message("No governed metric", str(exc)), rows=[]
+        )
     return _from_plan(question, gateway, plan)
 
 
@@ -81,7 +83,9 @@ def _from_plan(question: str, gateway: MetricGateway, plan: Plan) -> MetricAnswe
         reference = _log_failure("metric query failed", exc)
         return MetricAnswer(
             question=question,
-            openui=render_message("Metric query failed", f"The query could not be run. Reference: {reference}."),
+            openui=render_message(
+                "Metric query failed", f"The query could not be run. Reference: {reference}."
+            ),
             rows=[],
             queries=list(gateway.queries),
             error=f"metric query failed (reference {reference})",
@@ -118,7 +122,8 @@ def _answer_llm(
                         question=question,
                         openui=render_message(
                             "No metric query",
-                            "The model answered without calling SLayer, so this reply has no figures.",
+                            "The model answered without calling SLayer, "
+                            "so this reply has no figures.",
                         ),
                         rows=[],
                         queries=list(gateway.queries),
@@ -126,7 +131,8 @@ def _answer_llm(
                     )
                 return MetricAnswer(
                     question=question,
-                    openui=content or render_message("Empty reply", "The model returned no OpenUI."),
+                    openui=content
+                    or render_message("Empty reply", "The model returned no OpenUI."),
                     rows=last_rows,
                     queries=list(gateway.queries),
                 )
@@ -140,6 +146,7 @@ def _answer_llm(
             for call in tool_calls:
                 function = call.get("function") or {}
                 name = function.get("name")
+                payload: dict[str, Any]
                 if name != "query_metrics":
                     payload = {"error": "only query_metrics is available"}
                 else:
@@ -167,7 +174,8 @@ def _answer_llm(
             question=question,
             openui=render_message(
                 "Model unavailable",
-                f"{backend} did not answer. Start it, or run with LLM_BACKEND=mock. Reference: {reference}.",
+                f"{backend} did not answer. Start it, or run with LLM_BACKEND=mock. "
+                f"Reference: {reference}.",
             ),
             rows=[],
             queries=list(gateway.queries),
@@ -175,7 +183,9 @@ def _answer_llm(
         )
     return MetricAnswer(
         question=question,
-        openui=render_message("No final answer", "The model kept calling tools without rendering OpenUI."),
+        openui=render_message(
+            "No final answer", "The model kept calling tools without rendering OpenUI."
+        ),
         rows=last_rows,
         queries=list(gateway.queries),
         error="no final answer",

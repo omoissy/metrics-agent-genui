@@ -16,10 +16,10 @@ def render_openui(plan: Plan, rows: list[dict]) -> str:
                 "root = Stack([header, kpi, table])",
                 f"header = CardHeader({quote(plan.title)}, {quote(plan.subtitle)})",
                 "kpi = Card([caption, figure])",
-                f"caption = TextContent({quote(plan.y_label)}, \"small\")",
-                f"figure = TextContent({quote(shown)}, \"large-heavy\")",
-                f"colLabel = Col(\"Metric\", [{quote(plan.y_label)}])",
-                f"colValue = Col(\"Value\", [{number}], \"number\")",
+                f'caption = TextContent({quote(plan.y_label)}, "small")',
+                f'figure = TextContent({quote(shown)}, "large-heavy")',
+                f'colLabel = Col("Metric", [{quote(plan.y_label)}])',
+                f'colValue = Col("Value", [{number}], "number")',
                 "table = Table([colLabel, colValue])",
             ]
         )
@@ -34,9 +34,10 @@ def render_openui(plan: Plan, rows: list[dict]) -> str:
             f"labels = [{labels}]",
             f"values = [{values}]",
             f"series = Series({quote(plan.y_label)}, values)",
-            f"chart = {chart}(labels, [series], {quote(variant)}, {quote(plan.x_label)}, {quote(plan.y_label)}, 280)",
+            f"chart = {chart}(labels, [series], {quote(variant)}, "
+            f"{quote(plan.x_label)}, {quote(plan.y_label)}, 280)",
             f"colDim = Col({quote(plan.x_label)}, labels)",
-            f"colVal = Col({quote(plan.y_label)}, values, \"number\")",
+            f'colVal = Col({quote(plan.y_label)}, values, "number")',
             "table = Table([colDim, colVal])",
         ]
     )
@@ -52,7 +53,7 @@ def render_message(title: str, body: str) -> str:
     )
 
 
-def format_value(value: object, kind: str) -> str:
+def format_value(value: float | str | None, kind: str) -> str:
     if value is None:
         return "null"
     number = float(value)
@@ -61,7 +62,7 @@ def format_value(value: object, kind: str) -> str:
     return f"{number:,.2f}"
 
 
-def literal_number(value: object, kind: str) -> str:
+def literal_number(value: float | str | None, kind: str) -> str:
     if value is None:
         return "null"
     number = float(value)

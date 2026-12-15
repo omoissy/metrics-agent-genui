@@ -7,7 +7,7 @@ export PYTHONPATH := $(CURDIR)
 export DO_NOT_TRACK := 1
 export SLAYER_USAGE_REPORTING := off
 
-.PHONY: demo warehouse test eval tool-eval serve
+.PHONY: demo warehouse test eval tool-eval serve lint typecheck no-suppressions fmt
 
 warehouse:
 	$(PY) -m metrics_agent build
@@ -21,6 +21,22 @@ tool-eval: warehouse
 test: warehouse
 	$(PY) -m metrics_agent test-dbt
 	$(PY) -m pytest -q
+
+## Fix the cause instead of silencing the tool: no noqa or type: ignore anywhere.
+no-suppressions:
+	@if grep -rnE '#[[:space:]]*(noqa|type:[[:space:]]*ignore)' --include='*.py' metrics_agent tests; then \
+		echo "Remove the suppression above and fix what it hid."; exit 1; fi
+
+typecheck:
+	$(PY) -m mypy
+
+lint: no-suppressions typecheck
+	$(PY) -m ruff check .
+	$(PY) -m ruff format --check .
+
+fmt:
+	$(PY) -m ruff check --fix .
+	$(PY) -m ruff format .
 
 serve:
 	LLM_BACKEND=$${LLM_BACKEND:-ollama} $(PY) -m metrics_agent serve

@@ -102,6 +102,7 @@ _FORBIDDEN_NODE_NAMES = (
 )
 _FORBIDDEN_NODES = tuple(getattr(exp, name) for name in _FORBIDDEN_NODE_NAMES if hasattr(exp, name))
 
+
 class QueryRejected(ValueError):
     """Raised when a caller tries to pass SQL or an unsupported query shape."""
 
@@ -116,24 +117,34 @@ def assert_slayer_query(query: dict[str, Any]) -> None:
         raise QueryRejected("query_metrics takes one SLayer query object")
     extra = set(query) - ALLOWED_FIELDS
     if extra:
-        raise QueryRejected("only SLayer query fields are accepted: " + ", ".join(sorted(ALLOWED_FIELDS)))
+        raise QueryRejected(
+            "only SLayer query fields are accepted: " + ", ".join(sorted(ALLOWED_FIELDS))
+        )
     if not isinstance(query.get("population"), str) or not query["population"].strip():
         raise QueryRejected("population is required")
     if not query.get("metrics"):
         raise QueryRejected("metrics are required")
     metrics = query["metrics"]
     if not isinstance(metrics, list):
-        raise QueryRejected("metrics must be a list, for example [{\"metric\": \"fct_orders.revenue\"}]")
+        raise QueryRejected(
+            'metrics must be a list, for example [{"metric": "fct_orders.revenue"}]'
+        )
     for item in metrics:
         if _reference(item, "metric") is None:
-            raise QueryRejected('each metric must be "dataset.metric" or an object with a "metric" string')
+            raise QueryRejected(
+                'each metric must be "dataset.metric" or an object with a "metric" string'
+            )
     if "dimensions" in query:
         dimensions = query["dimensions"]
         if not isinstance(dimensions, list):
-            raise QueryRejected('dimensions must be a list, for example [{"field": "fct_orders.status"}]')
+            raise QueryRejected(
+                'dimensions must be a list, for example [{"field": "fct_orders.status"}]'
+            )
         for item in dimensions:
             if _reference(item, "field") is None:
-                raise QueryRejected('each dimension must be a field name or an object with a "field" string')
+                raise QueryRejected(
+                    'each dimension must be a field name or an object with a "field" string'
+                )
     if "filter" in query:
         value = query["filter"]
         filters = value if isinstance(value, list) else [value]
@@ -168,14 +179,17 @@ def assert_known_references(query: dict[str, Any], catalog: dict[str, set[str]])
     datasets = catalog["datasets"]
     if query["population"] not in datasets:
         raise QueryRejected(
-            f"unknown population {query['population']!r}; use one of: " + ", ".join(sorted(datasets))
+            f"unknown population {query['population']!r}; use one of: "
+            + ", ".join(sorted(datasets))
         )
     known = catalog["metrics"]
     for item in query["metrics"]:
         name = _reference(item, "metric")
         if name not in known:
             options = sorted(m for m in known if m.startswith(query["population"] + "."))
-            raise QueryRejected(f"unknown metric {name!r}; {query['population']} defines: " + ", ".join(options))
+            raise QueryRejected(
+                f"unknown metric {name!r}; {query['population']} defines: " + ", ".join(options)
+            )
 
 
 def cap_limit(query: dict[str, Any], max_rows: int = MAX_ROWS) -> dict[str, Any]:
@@ -196,8 +210,11 @@ def _cte_names(tree: exp.Expression) -> set[str]:
     return {cte.alias_or_name.lower() for cte in tree.find_all(exp.CTE)}
 
 
-def assert_read_only_sql(sql: str, max_rows: int = MAX_ROWS) -> None:
-    """Accept exactly one SELECT or WITH ... SELECT over the allowed schemas, capped at ``max_rows``."""
+def assert_read_only_sql(sql: object, max_rows: int = MAX_ROWS) -> None:
+    """Accept exactly one SELECT or WITH ... SELECT over the allowed schemas.
+
+    The query must be capped at ``max_rows``.
+    """
     if not isinstance(sql, str) or not sql.strip():
         raise QueryRejected("compiled query is empty")
     try:

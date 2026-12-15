@@ -5,17 +5,18 @@ from __future__ import annotations
 import json
 import os
 import time
-from pathlib import Path
+from collections.abc import Iterator
+from typing import Any
 
 from fastapi import FastAPI
 from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
+from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from metrics_agent.agent import EXAMPLES, answer_question
-from metrics_agent.paths import web_dist
+from metrics_agent.paths import duckdb_path, web_dist
 from metrics_agent.semantic import open_engine
-from metrics_agent.paths import duckdb_path
 from metrics_agent.warehouse import build_warehouse
 
 # Largest request body the API reads, in bytes. A question is a sentence, so 16 KiB is ample.
@@ -24,13 +25,13 @@ MAX_MESSAGE_CHARS = 2000
 
 
 class BodySizeLimit:
-    """Reject request bodies larger than ``max_bytes`` with 413, whether or not Content-Length is sent."""
+    """Reject request bodies over ``max_bytes`` with 413, with or without Content-Length."""
 
-    def __init__(self, app, max_bytes: int) -> None:
+    def __init__(self, app: ASGIApp, max_bytes: int) -> None:
         self.app = app
         self.max_bytes = max_bytes
 
-    async def __call__(self, scope, receive, send):
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         if scope["type"] != "http":
             await self.app(scope, receive, send)
             return
@@ -47,7 +48,7 @@ class BodySizeLimit:
         received = 0
         too_large = False
 
-        async def limited_receive():
+        async def limited_receive() -> Message:
             nonlocal received, too_large
             message = await receive()
             if message["type"] == "http.request":
@@ -68,13 +69,16 @@ class _BodyTooLarge(Exception):
     pass
 
 
-async def _too_large(send, status: int = 413, detail: str = "request body too large") -> None:
+async def _too_large(send: Send, status: int = 413, detail: str = "request body too large") -> None:
     body = json.dumps({"detail": detail}).encode()
     await send(
         {
             "type": "http.response.start",
             "status": status,
-            "headers": [(b"content-type", b"application/json"), (b"content-length", str(len(body)).encode())],
+            "headers": [
+                (b"content-type", b"application/json"),
+                (b"content-length", str(len(body)).encode()),
+            ],
         }
     )
     await send({"type": "http.response.body", "body": body})
@@ -82,14 +86,14 @@ async def _too_large(send, status: int = 413, detail: str = "request body too la
 
 app = FastAPI(title="Metrics Agent")
 app.add_middleware(BodySizeLimit, max_bytes=MAX_BODY_BYTES)
-_engine = None
+_engine: Any = None
 
 
 class Ask(BaseModel):
     message: str = Field(min_length=1, max_length=MAX_MESSAGE_CHARS)
 
 
-def get_engine():
+def get_engine() -> Any:
     global _engine
     if _engine is None:
         if not duckdb_path().exists():
@@ -123,12 +127,12 @@ def ask(body: Ask) -> dict:
 def chat(body: Ask) -> StreamingResponse:
     answer = answer_question(body.message, engine=get_engine())
 
-    def chunks():
+    def chunks() -> Iterator[str]:
         delay = int(os.environ.get("STREAM_DELAY_MS", "20")) / 1000
         text = answer.openui
         step = 48
         for index in range(0, len(text), step):
-            yield f"data: {json.dumps({'text': text[index:index + step]})}\n\n"
+            yield f"data: {json.dumps({'text': text[index : index + step]})}\n\n"
             if delay:
                 time.sleep(delay)
         yield f"data: {json.dumps({'done': True, 'error': answer.error})}\n\n"

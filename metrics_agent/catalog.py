@@ -13,7 +13,8 @@ def catalog_text() -> str:
     lines = [
         "Datasets and named metrics. Reference a metric as dataset.metric.",
         "Break a metric down with a dimension alias `dim` and alias the metric `value`.",
-        "Time filters use a SLayer period: field in '2025', field in '2025-03', or field in '2025-Q1'.",
+        "Time filters use a SLayer period: "
+        "field in '2025', field in '2025-03', or field in '2025-Q1'.",
         "Relationships: fct_orders.customer -> dim_customers, fct_orders.ordered_on -> dim_date,",
         "fct_subscriptions.customer -> dim_customers, fct_subscriptions.started -> dim_date.",
     ]

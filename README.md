@@ -63,12 +63,13 @@ That creates `.venv` if needed, installs Python dependencies, builds the web app
 ```bash
 LLM_BACKEND=ollama OLLAMA_MODEL=llama3.2 make demo
 LLM_BACKEND=openai OPENAI_API_KEY=... OPENAI_MODEL=gpt-4o-mini make demo
+make lint
 make test
 make eval
 make tool-eval
 ```
 
-`make test` runs `dbt test` and `pytest`. `make eval` rewrites `evals/results.json`.
+`make lint` fails on any `noqa` or `type: ignore`, then runs mypy and ruff. `make test` runs `dbt test` and `pytest`. `make eval` rewrites `evals/results.json`.
 
 Docker Compose runs the same mock demo:
 
