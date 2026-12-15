@@ -14,7 +14,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "ruff>=0.17.7", "mypy>=2.4", "types-PyYAML"]
+dev = ["pytest>=8", "hypothesis>=6.174", "ruff>=0.17.7", "mypy>=2.4", "types-PyYAML"]
 
 [project.scripts]
 metrics-agent = "metrics_agent.cli:main"

@@ -17,7 +17,14 @@ import re
 from typing import Any
 
 import sqlglot
-from slayer.core.errors import UnknownReferenceError
+from slayer.core.errors import (
+    MissingDriverError,
+    QueryTypeError,
+    ReadOnlyConnectionError,
+    SchemaDriftError,
+    UnknownReferenceError,
+    UnsupportedDriverError,
+)
 from sqlglot import exp
 
 from metrics_agent.catalog import semantic_names
@@ -206,6 +213,35 @@ def unknown_reference_message(exc: UnknownReferenceError) -> str:
     return message
 
 
+# Errors about the deployment, not the query. They reach the model as an opaque failure.
+SETUP_ERRORS = (
+    MissingDriverError,
+    UnsupportedDriverError,
+    ReadOnlyConnectionError,
+    SchemaDriftError,
+)
+MAX_REASON = 300
+
+
+def semantic_layer_message(exc: ValueError) -> str:
+    """Say why SLayer refused the query while compiling it, in one short line.
+
+    During the dry run SLayer has read no data, so a ValueError is its refusal of the
+    query the model wrote: a filter it cannot parse, a text literal beside a number, a
+    date period on a text field, a dimension two relationship paths could reach. The
+    model can fix those. A type error passes on only its summary and suggestion, and any
+    other refusal only its first line, cut to a few hundred characters.
+    """
+    if isinstance(exc, QueryTypeError):
+        reason = exc.summary + (f"; {exc.suggestion}" if exc.suggestion else "")
+    else:
+        lines = str(exc).strip().splitlines()
+        reason = lines[0] if lines else type(exc).__name__
+    if len(reason) > MAX_REASON:
+        reason = reason[: MAX_REASON - 3] + "..."
+    return f"query refused by the semantic layer: {reason}"
+
+
 def cap_limit(query: dict[str, Any], max_rows: int = MAX_ROWS) -> dict[str, Any]:
     """Return a copy of the query whose limit is at most ``max_rows``."""
     capped = dict(query)
@@ -285,5 +321,9 @@ class MetricGateway:
             compiled = self.engine.execute_sync(query=capped, dry_run=True)
         except UnknownReferenceError as exc:
             raise QueryRejected(unknown_reference_message(exc)) from exc
+        except SETUP_ERRORS:
+            raise
+        except ValueError as exc:
+            raise QueryRejected(semantic_layer_message(exc)) from exc
         assert_read_only_sql(getattr(compiled, "sql", None), self.max_rows)
         return self.engine.execute_sync(query=capped)
