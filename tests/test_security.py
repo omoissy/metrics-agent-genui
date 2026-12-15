@@ -58,7 +58,9 @@ def test_write_and_admin_statements_are_rejected(sql):
 
 def test_multiple_statements_are_rejected():
     with pytest.raises(QueryRejected, match="exactly one statement"):
-        assert_read_only_sql("SELECT 1 AS x FROM analytics.fct_orders LIMIT 1; DROP TABLE analytics.fct_orders")
+        assert_read_only_sql(
+            "SELECT 1 AS x FROM analytics.fct_orders LIMIT 1; DROP TABLE analytics.fct_orders"
+        )
 
 
 @pytest.mark.parametrize(
@@ -150,7 +152,9 @@ def test_model_failure_returns_a_generic_error_with_a_reference():
         raise httpx.ConnectError("connect to 10.0.0.5:11434 failed: secret-token-abc")
 
     client = httpx.Client(transport=httpx.MockTransport(handler))
-    answer = answer_question("What is current MRR?", engine=StubEngine(), backend="ollama", client=client)
+    answer = answer_question(
+        "What is current MRR?", engine=StubEngine(), backend="ollama", client=client
+    )
     assert answer.error.startswith("model unavailable (reference ")
     assert "secret-token-abc" not in answer.openui
     assert "10.0.0.5" not in answer.openui

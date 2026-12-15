@@ -15,7 +15,9 @@ def test_eval_accuracy(warehouse):
     committed = json.loads(eval_results_path().read_text())
     assert committed["correct"] == report["correct"]
     assert committed["accuracy"] == report["accuracy"]
-    assert [item["id"] for item in committed["results"]] == [item["id"] for item in report["results"]]
+    assert [item["id"] for item in committed["results"]] == [
+        item["id"] for item in report["results"]
+    ]
     for fresh, stored in zip(report["results"], committed["results"]):
         assert fresh["passed"] is True
         assert stored["passed"] is True

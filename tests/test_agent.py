@@ -82,7 +82,10 @@ def test_llm_tool_loop_runs_the_slayer_query(engine, monkeypatch):
                                                 {
                                                     "population": "dim_customers",
                                                     "metrics": [
-                                                        {"metric": "dim_customers.customer_count", "alias": "value"}
+                                                        {
+                                                            "metric": "dim_customers.customer_count",
+                                                            "alias": "value",
+                                                        }
                                                     ],
                                                 }
                                             ),
@@ -109,7 +112,9 @@ def test_llm_tool_loop_runs_the_slayer_query(engine, monkeypatch):
         )
 
     client = httpx.Client(transport=httpx.MockTransport(handler))
-    answer = answer_question("How many customers are there?", engine=engine, backend="openai", client=client)
+    answer = answer_question(
+        "How many customers are there?", engine=engine, backend="openai", client=client
+    )
     assert answer.error is None
     assert answer.rows[0]["value"] == 30
     tool_message = calls[1]["messages"][-1]["content"]

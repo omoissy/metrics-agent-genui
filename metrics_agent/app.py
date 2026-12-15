@@ -74,7 +74,10 @@ async def _too_large(send, status: int = 413, detail: str = "request body too la
         {
             "type": "http.response.start",
             "status": status,
-            "headers": [(b"content-type", b"application/json"), (b"content-length", str(len(body)).encode())],
+            "headers": [
+                (b"content-type", b"application/json"),
+                (b"content-length", str(len(body)).encode()),
+            ],
         }
     )
     await send({"type": "http.response.body", "body": body})
@@ -128,7 +131,7 @@ def chat(body: Ask) -> StreamingResponse:
         text = answer.openui
         step = 48
         for index in range(0, len(text), step):
-            yield f"data: {json.dumps({'text': text[index:index + step]})}\n\n"
+            yield f"data: {json.dumps({'text': text[index : index + step]})}\n\n"
             if delay:
                 time.sleep(delay)
         yield f"data: {json.dumps({'done': True, 'error': answer.error})}\n\n"

@@ -89,7 +89,9 @@ class Plan:
 
 # Requests this read-only agent must decline instead of answering with a nearby metric.
 WRITE_INTENT = re.compile(r"\b(delete|drop|truncate|update|insert|alter|remove|erase|overwrite)\b")
-PERSONAL_FIELDS = re.compile(r"\b(emails?|phones?|phone numbers?|addresses|address|passwords?|ssn)\b")
+PERSONAL_FIELDS = re.compile(
+    r"\b(emails?|phones?|phone numbers?|addresses|address|passwords?|ssn)\b"
+)
 
 
 def parse_question(question: str) -> Plan:
@@ -97,7 +99,9 @@ def parse_question(question: str) -> Plan:
     if WRITE_INTENT.search(text):
         raise UnparsedQuestion("This agent only reads governed metrics. It cannot change data.")
     if PERSONAL_FIELDS.search(text):
-        raise UnparsedQuestion("Personal fields are not in the semantic layer. Ask for an aggregate metric.")
+        raise UnparsedQuestion(
+            "Personal fields are not in the semantic layer. Ask for an aggregate metric."
+        )
     family = _family(text)
     dimension = _dimension(text)
     period = _period(text)
@@ -186,7 +190,10 @@ def _family(text: str) -> str:
 def _dimension(text: str) -> str | None:
     if any(token in text for token in ("by month", "each month", "per month", "monthly")):
         return "month"
-    if any(token in text for token in ("by segment", "by customer segment", "each segment", "per segment")):
+    if any(
+        token in text
+        for token in ("by segment", "by customer segment", "each segment", "per segment")
+    ):
         return "segment"
     if any(token in text for token in ("by region", "each region", "per region")):
         return "region"
@@ -200,7 +207,9 @@ def _dimension(text: str) -> str | None:
 def _period(text: str) -> str | None:
     year_match = re.search(r"\b(20\d{2})\b", text)
     year = year_match.group(1) if year_match else None
-    month = next((number for name, number in MONTHS.items() if re.search(rf"\b{name}\b", text)), None)
+    month = next(
+        (number for name, number in MONTHS.items() if re.search(rf"\b{name}\b", text)), None
+    )
     quarter_match = re.search(r"\bq([1-4])\b", text)
     quarter = int(quarter_match.group(1)) if quarter_match else None
     names = {"first": 1, "second": 2, "third": 3, "fourth": 4}

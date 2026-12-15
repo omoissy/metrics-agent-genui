@@ -69,7 +69,9 @@ def run_eval(backend: str = "mock") -> dict[str, Any]:
     try:
         for question in questions:
             answer = answer_question(question["question"], engine=engine, backend=backend)
-            passed = answer.error is None and rows_match(expected[question["id"]], answer.rows, question["kind"])
+            passed = answer.error is None and rows_match(
+                expected[question["id"]], answer.rows, question["kind"]
+            )
             results.append(
                 {
                     "id": question["id"],
