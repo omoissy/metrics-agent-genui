@@ -10,7 +10,7 @@ dependencies = [
   "pyyaml>=6",
   "fastapi>=0.100",
   "uvicorn>=0.31.1",
-  "sqlglot>=30.17,<30.39",
+  "sqlglot>=30.17,<30.42",
 ]
 
 [project.optional-dependencies]
