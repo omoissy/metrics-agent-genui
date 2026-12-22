@@ -10,7 +10,7 @@
   "dependencies": {
     "@openuidev/lang-core": "^1.2.1",
     "@openuidev/react-lang": "^1.2.1",
-    "@openuidev/react-ui": "^0.20.3",
+    "@openuidev/react-ui": "^0.20.6",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
